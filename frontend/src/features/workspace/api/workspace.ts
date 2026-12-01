@@ -1,5 +1,7 @@
 import type { Account } from "@/features/auth/types"
 import type { Job } from "@/features/jobs/types"
+const endpoint = import.meta.env.VITE_WORKSPACE_API?.trim()
+export const isPreview = !endpoint
 export interface Workspace {
   account?: Account
   city?: string
@@ -23,8 +25,9 @@ export async function workspaceRequest(
   action?: Action,
   fields: Fields = {}
 ): Promise<Workspace> {
+  if (isPreview) throw new Error("Connect your backend to use account actions.")
   const response = await fetch(
-    "/api/workspace",
+    endpoint,
     action
       ? {
           method: "POST",

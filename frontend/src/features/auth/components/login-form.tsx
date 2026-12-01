@@ -1,19 +1,21 @@
 import type { WorkspaceActions } from "@/features/workspace"
+import { Link } from "@tanstack/react-router"
+import { entries, dashboards } from "@/config/navigation"
+import { isPreview } from "@/features/workspace/api/workspace"
+import type { Account } from "../types"
 export function LoginForm({
-  route,
+  role,
+  signup,
   api,
-  done,
 }: {
-  route: string
+  role: Account["role"]
+  signup: boolean
   api: WorkspaceActions
-  done: (worker: boolean) => void
 }) {
-  const worker = route.startsWith("worker"),
-    signup = route.endsWith("signup"),
-    role = worker ? "worker" : "customer"
+  const worker = role === "worker"
   const title = signup
     ? "Create a " + role + " account"
-    : (worker ? "Worker" : "Customer") + " sign-in"
+    : (worker ? "Worker" : role === "admin" ? "Admin" : "Customer") + " sign-in"
   return (
     <section className="entry">
       <div className="entry-form">
@@ -21,20 +23,21 @@ export function LoginForm({
         <p>
           {worker
             ? "Quote on local jobs and manage your bookings."
-            : "Post a repair and follow your bookings."}
+            : role === "admin"
+              ? "Monitor bookings and job activity."
+              : "Post a repair and follow your bookings."}
         </p>
         <form
           onSubmit={async (e) => {
             e.preventDefault()
             const fields = Object.fromEntries(new FormData(e.currentTarget))
-            const next = await api.run(signup ? "register" : "login", {
+            await api.run(signup ? "register" : "login", {
               ...fields,
               role,
             })
-            if (next?.account) done(next.account.role === "worker")
           }}
         >
-          <fieldset disabled={api.busy}>
+          <fieldset disabled={api.busy || isPreview}>
             {signup && (
               <label>
                 Display name
@@ -73,17 +76,25 @@ export function LoginForm({
             </button>
           </fieldset>
         </form>
-        <p>
-          <a
-            href={
-              "#" + (worker ? "worker-" : "") + (signup ? "login" : "signup")
-            }
-          >
-            {signup
-              ? "Already have an account? Sign in"
-              : "Create a " + role + " account"}
-          </a>
-        </p>
+        {isPreview && (
+          <p>
+            Email sign-in requires a connected backend.{" "}
+            <Link to={dashboards[role]}>Open sample workspace</Link>
+          </p>
+        )}
+        {role !== "admin" && (
+          <p>
+            <Link
+              to={
+                signup ? entries[role] : worker ? "/worker/signup" : "/signup"
+              }
+            >
+              {signup
+                ? "Already have an account? Sign in"
+                : "Create a " + role + " account"}
+            </Link>
+          </p>
+        )}
       </div>
       <div className="heroart" aria-hidden="true" />
     </section>

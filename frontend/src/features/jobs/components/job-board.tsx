@@ -1,3 +1,4 @@
+import { useState } from "react"
 import type { WorkspaceActions } from "@/features/workspace"
 import { Icon, Tile } from "@/components/service-icon"
 import { balance, money } from "../utils/earnings"
@@ -13,9 +14,23 @@ export function JobBoard({
   withdraw: () => void
 }) {
   const { account, city, jobs = [] } = api.state
+  const [view, setView] = useState("All jobs")
   if (!account) return null
   const worker = account.role === "worker",
     available = balance(jobs, account.id)
+  const visible = jobs.filter((job) => {
+    if (view === "Available")
+      return (
+        job.stage === "Open" && !job.offers.some((o) => o.worker === account.id)
+      )
+    if (view === "My bookings") return job.chosen === account.id
+    if (view === "Active") return job.stage !== "Paid"
+    if (view === "Paid") return job.stage === "Paid"
+    return true
+  })
+  const filters = worker
+    ? ["All jobs", "Available", "My bookings"]
+    : ["All jobs", "Active", "Paid"]
   return (
     <section className="board">
       <div className="sectionhead">
@@ -49,9 +64,20 @@ export function JobBoard({
           </button>
         </div>
       )}
+      <div className="job-filters" role="group" aria-label="Filter jobs">
+        {filters.map((label) => (
+          <button
+            key={label}
+            aria-pressed={view === label}
+            onClick={() => setView(label)}
+          >
+            {label}
+          </button>
+        ))}
+      </div>
       <div className="joblist">
-        {jobs.length ? (
-          jobs.map((j) => (
+        {visible.length ? (
+          visible.map((j) => (
             <button className="row" key={j.id} onClick={() => open(j.id)}>
               <Tile name={j.cat} />
               <span>
@@ -66,7 +92,7 @@ export function JobBoard({
             </button>
           ))
         ) : (
-          <p className="empty">No jobs here yet.</p>
+          <p className="empty">No jobs in this view.</p>
         )}
       </div>
     </section>
