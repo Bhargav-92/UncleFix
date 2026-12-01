@@ -1,14 +1,13 @@
 import { useState, useEffect } from "react"
 import {
   workspaceRequest,
-  isPreview,
   type Workspace,
   type Action,
   type Fields,
 } from "../api/workspace"
 export function useWorkspace() {
   const [state, setState] = useState<Workspace>({})
-  const [busy, setBusy] = useState(!isPreview)
+  const [busy, setBusy] = useState(true)
   const [error, setError] = useState("")
   async function run(action?: Action, fields?: Fields) {
     setBusy(true)
@@ -25,7 +24,6 @@ export function useWorkspace() {
     }
   }
   useEffect(() => {
-    if (isPreview) return
     let mounted = true
     workspaceRequest()
       .then((next) => {

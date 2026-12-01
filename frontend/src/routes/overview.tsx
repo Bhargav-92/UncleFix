@@ -1,6 +1,12 @@
 import { services } from "@/constants/services"
 import { Tile, Icon } from "@/components/service-icon"
-export function Overview({ post }: { post: (category: string) => void }) {
+export function Overview({
+  customer,
+  post,
+}: {
+  customer: boolean
+  post?: (category: string) => void
+}) {
   return (
     <>
       <section className="hero">
@@ -11,10 +17,12 @@ export function Overview({ post }: { post: (category: string) => void }) {
             Local hands.
           </h1>
           <p>Post a home repair and choose a worker from your city.</p>
-          <button className="primary" onClick={() => post("")}>
-            <Icon name="plus" />
-            Post a job
-          </button>
+          {post && (
+            <button className="primary" onClick={() => post("")}>
+              <Icon name="plus" />
+              {customer ? "Post a job" : "Sign in to post a job"}
+            </button>
+          )}
         </div>
         <div
           className="heroart"
@@ -23,14 +31,21 @@ export function Overview({ post }: { post: (category: string) => void }) {
         />
       </section>
       <section className="service">
-        <h2>What needs fixing?</h2>
+        <h2>Home repair services</h2>
         <div className="categories">
-          {services.map((c) => (
-            <button key={c} className="category" onClick={() => post(c)}>
-              <Tile name={c} />
-              {c}
-            </button>
-          ))}
+          {services.map((c) =>
+            customer && post ? (
+              <button key={c} className="category" onClick={() => post(c)}>
+                <Tile name={c} />
+                {c}
+              </button>
+            ) : (
+              <div key={c} className="category">
+                <Tile name={c} />
+                {c}
+              </div>
+            )
+          )}
         </div>
       </section>
     </>

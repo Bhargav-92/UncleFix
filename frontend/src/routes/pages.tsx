@@ -1,8 +1,5 @@
 import { Link, Navigate, Outlet, useNavigate } from "@tanstack/react-router"
-import { useState } from "react"
 import { useSession } from "@/features/workspace/context"
-import { isPreview } from "@/features/workspace/api/workspace"
-import { previewWorkspace } from "@/features/workspace/preview"
 import { dashboards, entries } from "@/config/navigation"
 import type { Account } from "@/features/auth/types"
 import { LoginForm } from "@/features/auth"
@@ -57,33 +54,21 @@ export function Layout() {
     </>
   )
 }
-function PreviewLinks() {
-  return (
-    <aside className="preview-links" aria-label="Sample workspaces">
-      <strong>Explore sample workspaces</strong>
-      <Link to="/client">Customer</Link>
-      <Link to="/worker">Worker</Link>
-    </aside>
-  )
-}
 export function Home() {
-  const navigate = useNavigate(),
-    api = useSession()
+  const navigate = useNavigate()
+  const role = useSession().state.account?.role
   return (
-    <>
-      <Overview
-        post={(category) => {
-          sessionStorage.setItem("pendingCategory", category)
-          void navigate({
-            to:
-              isPreview || api.state.account?.role === "customer"
-                ? "/client"
-                : "/login",
-          })
-        }}
-      />
-      {isPreview && <PreviewLinks />}
-    </>
+    <Overview
+      customer={role === "customer"}
+      post={
+        role && role !== "customer"
+          ? undefined
+          : (category) => {
+              sessionStorage.setItem("pendingCategory", category)
+              void navigate({ to: role === "customer" ? "/client" : "/login" })
+            }
+      }
+    />
   )
 }
 export function Auth({
@@ -100,7 +85,6 @@ export function Auth({
     <>
       {api.error && <p role="alert">{api.error}</p>}
       <LoginForm role={role} signup={signup} api={api} />
-      {isPreview && role !== "admin" && <PreviewLinks />}
     </>
   )
 }
@@ -111,47 +95,15 @@ export function Desk({
   role: Role
   directory?: boolean
 }) {
-  const session = useSession(),
-    [message, setMessage] = useState("")
-  if (!isPreview) {
-    if (session.busy && !session.state.account)
-      return <p role="status">Loading workspace…</p>
-    if (session.error && !session.state.account)
-      return (
-        <p role="alert">
-          {session.error} <button onClick={() => session.run()}>Retry</button>
-        </p>
-      )
-    if (!session.state.account) return <Navigate to={entries[role]} />
-    if (session.state.account.role !== role)
-      return <Navigate to={dashboards[session.state.account.role]} />
-  }
-  const api = isPreview
-    ? {
-        ...session,
-        state: previewWorkspace(role),
-        error: message,
-        run: async () => {
-          setMessage(
-            "Sample workspace. Changes can be saved once the backend is connected."
-          )
-          return null
-        },
-      }
-    : session
-  return (
-    <>
-      {isPreview && role !== "admin" && (
-        <div className="preview-bar">
-          <span>Sample data</span>
-          <Link to="/">All workspaces</Link>
-        </div>
-      )}
-      {role === "admin" ? (
-        <AdminDashboard jobs={api.state.jobs ?? []} directory={directory} />
-      ) : (
-        <Dashboard key={role} api={api} />
-      )}
-    </>
+  const api = useSession()
+  const account = api.state.account
+  if (!account && api.busy) return <p role="status">Checking sign-in...</p>
+  if (!account) return <Navigate to={entries[role]} replace />
+  if (account.role !== role)
+    return <Navigate to={dashboards[account.role]} replace />
+  return role === "admin" ? (
+    <AdminDashboard jobs={api.state.jobs ?? []} directory={directory} />
+  ) : (
+    <Dashboard key={role} api={api} />
   )
 }

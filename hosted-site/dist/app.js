@@ -96,6 +96,12 @@ function render() {
   if (role() === "worker") route = "worker"
   else if (role() === "customer" && !["overview","jobs"].includes(route)) route = "jobs"
   else if (!role() && !["overview","worker-login","signup","worker-signup"].includes(route)) route = route === "worker" ? "worker-login" : "login"
+  const customer = role() === "customer"
+  $("postLabel").textContent = customer ? "Post a job" : "Sign in to post a job"
+  $("categories").innerHTML = cats.map(c => customer
+    ? '<button class="category" data-new="' + c + '">' + tile(c) + c + '</button>'
+    : '<div class="category">' + tile(c) + c + '</div>'
+  ).join("")
   const work = role() === "worker"
   const login = ["login","worker-login","signup","worker-signup"].includes(route)
   $("account").hidden = !login
@@ -355,17 +361,6 @@ window.addEventListener("hashchange", () => {
 document
   .querySelectorAll("[data-icon]")
   .forEach((el) => (el.innerHTML = icon(el.dataset.icon)))
-$("categories").innerHTML = cats
-  .map(
-    (c) =>
-      '<button class="category" data-new="' +
-      c +
-      '">' +
-      tile(c) +
-      c +
-      "</button>"
-  )
-  .join("")
 const joinRole = new URLSearchParams(location.search).get("join")
 if (joinRole) history.replaceState(null,"",joinRole === "worker" ? "/#worker-login" : "/#login")
 render()

@@ -1,7 +1,6 @@
 import type { WorkspaceActions } from "@/features/workspace"
 import { Link } from "@tanstack/react-router"
-import { entries, dashboards } from "@/config/navigation"
-import { isPreview } from "@/features/workspace/api/workspace"
+import { entries } from "@/config/navigation"
 import type { Account } from "../types"
 export function LoginForm({
   role,
@@ -37,7 +36,7 @@ export function LoginForm({
             })
           }}
         >
-          <fieldset disabled={api.busy || isPreview}>
+          <fieldset disabled={api.busy}>
             {signup && (
               <label>
                 Display name
@@ -76,12 +75,6 @@ export function LoginForm({
             </button>
           </fieldset>
         </form>
-        {isPreview && (
-          <p>
-            Email sign-in requires a connected backend.{" "}
-            <Link to={dashboards[role]}>Open sample workspace</Link>
-          </p>
-        )}
         {role !== "admin" && (
           <p>
             <Link
