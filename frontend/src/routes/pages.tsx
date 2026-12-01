@@ -63,7 +63,6 @@ function PreviewLinks() {
       <strong>Explore sample workspaces</strong>
       <Link to="/client">Customer</Link>
       <Link to="/worker">Worker</Link>
-      <Link to="/admin">Admin</Link>
     </aside>
   )
 }
@@ -101,11 +100,17 @@ export function Auth({
     <>
       {api.error && <p role="alert">{api.error}</p>}
       <LoginForm role={role} signup={signup} api={api} />
-      {isPreview && <PreviewLinks />}
+      {isPreview && role !== "admin" && <PreviewLinks />}
     </>
   )
 }
-export function Desk({ role }: { role: Role }) {
+export function Desk({
+  role,
+  directory = false,
+}: {
+  role: Role
+  directory?: boolean
+}) {
   const session = useSession(),
     [message, setMessage] = useState("")
   if (!isPreview) {
@@ -136,14 +141,14 @@ export function Desk({ role }: { role: Role }) {
     : session
   return (
     <>
-      {isPreview && (
+      {isPreview && role !== "admin" && (
         <div className="preview-bar">
           <span>Sample data</span>
           <Link to="/">All workspaces</Link>
         </div>
       )}
       {role === "admin" ? (
-        <AdminDashboard jobs={api.state.jobs ?? []} />
+        <AdminDashboard jobs={api.state.jobs ?? []} directory={directory} />
       ) : (
         <Dashboard key={role} api={api} />
       )}

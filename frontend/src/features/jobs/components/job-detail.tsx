@@ -1,3 +1,4 @@
+import { BookingProgress } from "./booking-progress"
 import type { Job } from "../types"
 import { selected, money, earnings, fee } from "../utils/earnings"
 import type { WorkspaceActions } from "@/features/workspace"
@@ -22,7 +23,13 @@ export function JobDetail({ job, api }: { job: Job; api: WorkspaceActions }) {
       <p className="meta">
         {job.cat} / {job.city} / {stage}
       </p>
-      <p>{job.desc}</p>
+      <p className="repair-description">{job.desc}</p>
+      {!worker && (
+        <>
+          <p className="meta">Request {job.id}</p>
+          <BookingProgress job={job} />
+        </>
+      )}
       {stage === "Open" &&
         (worker ? (
           own ? (
@@ -57,17 +64,25 @@ export function JobDetail({ job, api }: { job: Job; api: WorkspaceActions }) {
           )
         ) : (
           <>
-            <h3>Applicants ({offers.length})</h3>
+            <h3>Worker quotes ({offers.length})</h3>
+            {offers.length > 1 && (
+              <p className="meta">
+                Lowest price first. Compare each quote before choosing your
+                worker.
+              </p>
+            )}
             {offers.length === 0 && <p>Workers in {job.city} can now apply.</p>}
-            {offers.map((o) => (
-              <div key={o.worker} className="panel">
-                <div className="flex">
-                  <h3>{o.name}</h3>
-                  <strong>{money(o.price)}</strong>
+            {[...offers]
+              .sort((a, b) => a.price - b.price)
+              .map((o) => (
+                <div key={o.worker} className="panel">
+                  <div className="flex">
+                    <h3>{o.name}</h3>
+                    <strong>{money(o.price)}</strong>
+                  </div>
+                  {act("choose", "Approve worker", o.worker)}
                 </div>
-                {act("choose", "Approve worker", o.worker)}
-              </div>
-            ))}
+              ))}
           </>
         ))}
       {stage !== "Open" && offer && (

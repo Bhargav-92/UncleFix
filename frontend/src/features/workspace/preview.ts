@@ -11,7 +11,10 @@ const jobs: Job[] = [
     desc: "Water drips under the sink when the tap is open.",
     stage: "Open",
     chosen: null,
-    offers: [],
+    offers: [
+      { worker: 15, name: "Shreya Kulkarni", price: 720 },
+      { worker: 16, name: "Kabir Shah", price: 580 },
+    ],
     claimed: null,
   },
   {
@@ -58,11 +61,21 @@ export function previewWorkspace(role: Account["role"]): Workspace {
     role === "admin"
       ? jobs
       : role === "customer"
-        ? jobs.slice(0, 2)
+        ? jobs.slice(0, 3)
         : jobs.filter(
             (j) =>
               j.city === "Mumbai" &&
               (j.stage === "Open" || j.chosen === account.id)
           )
-  return { account, city: "Mumbai", jobs: visible }
+  return {
+    account,
+    city: "Mumbai",
+    jobs:
+      role === "worker"
+        ? visible.map((job) => ({
+            ...job,
+            offers: job.offers.filter((o) => o.worker === account.id),
+          }))
+        : visible,
+  }
 }

@@ -1,6 +1,7 @@
 import { useState } from "react"
 import type { WorkspaceActions } from "@/features/workspace"
 import { Icon, Tile } from "@/components/service-icon"
+import { workerNextStep } from "../utils/progress"
 import { balance, money } from "../utils/earnings"
 export function JobBoard({
   api,
@@ -15,10 +16,19 @@ export function JobBoard({
 }) {
   const { account, city, jobs = [] } = api.state
   const [view, setView] = useState("All jobs")
+  const [search, setSearch] = useState("")
   if (!account) return null
   const worker = account.role === "worker",
     available = balance(jobs, account.id)
   const visible = jobs.filter((job) => {
+    if (
+      !worker &&
+      ![job.title, job.id, job.cat, job.city]
+        .join(" ")
+        .toLowerCase()
+        .includes(search.trim().toLowerCase())
+    )
+      return false
     if (view === "Available")
       return (
         job.stage === "Open" && !job.offers.some((o) => o.worker === account.id)
@@ -64,6 +74,17 @@ export function JobBoard({
           </button>
         </div>
       )}
+      {!worker && (
+        <label className="repair-search">
+          Find a repair
+          <input
+            type="search"
+            placeholder="Search by repair, category, city or reference"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+          />
+        </label>
+      )}
       <div className="job-filters" role="group" aria-label="Filter jobs">
         {filters.map((label) => (
           <button
@@ -83,8 +104,10 @@ export function JobBoard({
               <span>
                 <strong>{j.title}</strong>
                 <span className="meta">
-                  {j.city} / {j.offers.length} applicant
-                  {j.offers.length !== 1 ? "s" : ""}
+                  {j.city} /{" "}
+                  {worker
+                    ? workerNextStep(j, account.id)
+                    : j.cat + " / " + j.id}
                 </span>
               </span>
               <span className="badge">{j.stage}</span>

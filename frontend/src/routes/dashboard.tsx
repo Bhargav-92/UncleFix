@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react"
+import { CustomerSummary } from "@/features/jobs/components/customer-summary"
 import { Dialog } from "@/components/dialog"
 import type { WorkspaceActions } from "@/features/workspace"
 import { JobForm, JobBoard, JobDetail, balance, money } from "@/features/jobs"
@@ -35,7 +36,7 @@ export function Dashboard({ api }: { api: WorkspaceActions }) {
     <section className="desk">
       <div className="sectionhead">
         <div>
-          <h1>{worker ? "Worker dashboard" : "Customer dashboard"}</h1>
+          <h1>{worker ? "My work" : "My repairs"}</h1>
           <p className="desk-intro">
             {worker
               ? "Find local work and manage your bookings."
@@ -50,6 +51,12 @@ export function Dashboard({ api }: { api: WorkspaceActions }) {
         </button>
       </div>
       {!panel && error}
+      {!worker && (
+        <CustomerSummary
+          jobs={jobs}
+          open={(id) => setPanel({ kind: "job", id })}
+        />
+      )}
       {account && (
         <JobBoard
           api={api}
