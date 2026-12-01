@@ -9,76 +9,10 @@
       content="Post a home repair, compare local worker quotes and manage your booking with UncleFix."
     />
     <title>UncleFix | Local home services</title>
-    <link rel="stylesheet" href="./src/index.css" />
-    <script type="module" src="./src/marketplace.js"></script>
   </head>
   <body>
-    <header>
-      <div class="bar">
-        <a href="#overview" class="brand" aria-label="UncleFix home"
-          ><span class="brandmark" data-icon="tool"></span>UncleFix<span
-            class="branddot"
-            >.</span
-          ></a
-        >
-        <nav aria-label="Main navigation">
-          <a href="#overview">Overview</a><a href="#jobs">My jobs</a
-          ><a href="#worker">Worker desk</a>
-        </nav>
-        <button class="city" id="city">
-          <span data-icon="pin"></span><span id="place">Mumbai</span
-          ><span data-icon="down"></span>
-        </button>
-      </div>
-    </header>
-    <main>
-      <div id="home">
-        <section class="hero">
-          <div class="herocopy">
-            <h1>Small fixes.<br />Local hands.</h1>
-            <p>Post a home repair and choose a worker from your city.</p>
-            <button class="primary" data-new="">
-              <span data-icon="plus"></span>Post a job
-            </button>
-          </div>
-          <div
-            class="heroart"
-            role="img"
-            aria-label="A repair technician holding a drill against an illustrated neighborhood backdrop"
-          ></div>
-        </section>
-        <section class="service">
-          <h2>What needs fixing?</h2>
-          <div class="categories" id="categories"></div>
-        </section>
-      </div>
-      <section id="board" class="board">
-        <div class="sectionhead">
-          <div>
-            <h2 id="boardtitle">My jobs</h2>
-            <p id="boardhint">Follow applications and manage your repairs.</p>
-          </div>
-          <button id="extra" class="secondary" hidden>Post a job</button>
-        </div>
-        <div id="wallet"></div>
-        <div id="rows"></div>
-      </section>
-      <noscript
-        >Enable JavaScript to post jobs and explore the interactive
-        prototype.</noscript
-      >
-    </main>
-    <footer>
-      <strong>UncleFix.</strong
-      ><span>Interactive demo · Saved on this device</span>
-    </footer>
-    <dialog id="modal" aria-labelledby="modaltitle">
-      <div class="modalhead">
-        <h2 id="modaltitle"></h2>
-        <button class="close" aria-label="Close dialog" data-close>×</button>
-      </div>
-      <div id="modalbody"></div>
-    </dialog>
-    <div id="notice" role="status"></div>
+    <div id="root"></div>
+    <noscript>Enable JavaScript to use UncleFix.</noscript>
+    <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

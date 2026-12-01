@@ -1,14 +1,12 @@
-import { StrictMode } from "react"
 import { createRoot } from "react-dom/client"
-
+import App from "./routes/app"
 import "./index.css"
-import App from "./App.tsx"
-import { ThemeProvider } from "@/components/theme-provider.tsx"
 
-createRoot(document.getElementById("root")!).render(
-  <StrictMode>
-    <ThemeProvider>
-      <App />
-    </ThemeProvider>
-  </StrictMode>
-)
+const joinRole = new URLSearchParams(location.search).get("join")
+if (joinRole)
+  history.replaceState(
+    null,
+    "",
+    joinRole === "worker" ? "#worker-login" : "#login"
+  )
+createRoot(document.getElementById("root")!).render(<App />)

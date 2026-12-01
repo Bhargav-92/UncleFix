@@ -1,21 +1,13 @@
-# React + TypeScript + Vite + shadcn/ui
+# UncleFix frontend
 
-This is a template for a new Vite project with React, TypeScript, and shadcn/ui.
+Run with Node 24 and the workspace dependencies installed. From this directory, run `npm run dev` to start the React app and its local workspace API. `npm run build` type-checks and bundles the client. `npm run preview` serves the bundle with the same local API.
 
-## Adding components
+## Source layout
 
-To add components to your app, run the following command:
+- `src/routes` composes the overview, sign-in flows and role-specific workspaces.
+- `src/features/auth` owns customer and worker account forms.
+- `src/features/jobs` owns repair requests, quotes, bookings, reviews and demo earnings.
+- `src/features/workspace` owns the typed API client and workspace state.
+- `src/components`, `src/constants` and `src/assets` hold shared UI, service categories and artwork.
 
-```bash
-npx shadcn@latest add button
-```
-
-This will place the ui components in the `src/components` directory.
-
-## Using components
-
-To use the components in your app, import them as follows:
-
-```tsx
-import { Button } from "@/components/ui/button"
-```
+The frontend calls the same-origin `/api/workspace` endpoint. For development and preview, Vite runs the handler from `../hosted-site/server.mjs` against local SQLite using the hosted migrations. Local accounts and jobs are saved under `node_modules/.cache/unclefix`. A static production deployment needs the workspace API on the same origin.

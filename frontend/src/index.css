@@ -507,3 +507,15 @@ button:disabled {
 .wallet .secondary {
   color: var(--ink);
 }
+.entry {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.85fr);margin:clamp(1.5rem,5vw,4rem) auto;background:var(--surface);border:1px solid var(--line);border-radius:18px;overflow:hidden}
+.entry-form {padding:clamp(1.5rem,5vw,4rem)}
+.entry h1 {font-size:clamp(2.3rem,5vw,4rem);line-height:1.04;letter-spacing:-.06em;margin:0}
+.entry p {color:var(--muted);margin:.75rem 0 1.75rem}
+.entry fieldset {border:0;padding:0;margin:0;display:grid;gap:.6rem}
+.entry legend {padding:0;margin-bottom:.5rem;font-weight:600}
+.roleChoice {cursor:pointer;display:flex;align-items:center;gap:1rem;padding:.9rem 1rem;border:1px solid var(--line);border-radius:10px}
+.roleChoice:has(:checked) {border-color:var(--indigo);background:var(--soft)}
+.roleChoice input {accent-color:var(--indigo);width:1.15rem;height:1.15rem}
+.roleChoice small {display:block;color:var(--muted);font-size:.9rem;font-weight:400}
+.entry .primary {justify-content:center}
+@media(max-width:700px){.entry{grid-template-columns:minmax(0,1fr)}.entry .heroart{display:none}}
