@@ -108,3 +108,13 @@ footer.site-footer { display: grid; grid-template-columns: 2fr 1fr 1fr; align-it
   footer.site-footer { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .site-footer > div { grid-column: 1 / -1; }
 }
+
+footer.site-footer {
+  background: #292844;
+  color: #f5f1e9;
+  box-shadow: 0 0 0 100vmax #292844;
+  clip-path: inset(0 -100vmax);
+}
+.site-footer strong, .site-footer h2 { color: white; }
+.site-footer a { color: #e0ddff; }
+.site-footer a:hover, .site-footer a:focus-visible { color: white; }

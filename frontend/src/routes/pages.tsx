@@ -23,10 +23,8 @@ export function Layout() {
             UncleFix<span className="branddot">.</span>
           </Link>
           <nav aria-label="Main navigation">
-            <Link to="/">About</Link>
+            <Link to="/" hash="about">About</Link>
             <Link to="/" hash="services">Services</Link>
-            <Link to="/" hash="customers">For customers</Link>
-            <Link to="/" hash="workers">For workers</Link>
             {role ? (
               <>
                 <Link to={dashboards[role]}>{role === "worker" ? "My work" : role === "customer" ? "My repairs" : "My workspace"}</Link>
@@ -53,7 +51,7 @@ export function Layout() {
       </main>
       <footer className="site-footer">
   <div><strong>UncleFix.</strong><p>Local home repairs, from the first quote to the finished job.</p></div>
-  <nav aria-label="Repair resources"><h2>Repair resources</h2><Link to="/" hash="services">Service directory</Link><Link to="/" hash="customers">How bookings work</Link><Link to="/" hash="repair-guide">Before you book</Link></nav>
+  <nav aria-label="Repair resources"><h2>Repair resources</h2><Link to="/" hash="about">About UncleFix</Link><Link to="/" hash="services">Service directory</Link><Link to="/" hash="customers">How bookings work</Link><Link to="/" hash="repair-guide">Before you book</Link></nav>
   <nav aria-label="For tradespeople"><h2>For tradespeople</h2><Link to="/" hash="workers">How to find work</Link><Link to="/worker/login">Worker sign-in</Link></nav>
 </footer>
     </>

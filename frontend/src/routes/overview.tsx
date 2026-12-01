@@ -2,13 +2,22 @@ import { Link } from "@tanstack/react-router"
 export function Overview({guest, worker, post}: {guest: boolean; worker: boolean; post?: (category: string) => void}) {
   return (
 <article className="guide">
-  <section className="cover">
+  <section id="about" className="cover">
     <div className="cover-copy">
-      <h1>Home repairs,<br /><em>close to home.</em></h1>
-      <p>UncleFix connects people who need a hand at home with workers in their city. From a leaking tap to a sticking door, it starts with a description of the job.</p>
+      <h1>About <em>UncleFix.</em></h1>
+      <p>UncleFix is a local marketplace for home repairs and cleaning. Tell workers in your city what needs attention, compare their quotes and choose who comes to your home.</p>
       <a href="#services">Explore the services</a>
     </div>
     <div className="cover-image" role="img" aria-label="An illustrated local repair technician holding a drill"></div>
+  </section>
+  <section className="chap pathways">
+    <div><h2>Who UncleFix brings together.</h2></div>
+    <div>
+      <h3>People with a job at home</h3>
+      <p>You might know that the cupboard door sticks without knowing which hinge needs replacing. Describe what you notice so a local worker can decide whether the job fits their skills.</p>
+      <h3>People who know the trade</h3>
+      <p>Workers can read requests in their city and choose the jobs they want to quote on. Customers review the offers and decide who to book.</p>
+    </div>
   </section>
   <section id="services" className="chap services-chapter">
     <div><h2>What needs fixing?</h2><p className="intro">A guide to the kinds of work you can request through UncleFix.</p></div>
@@ -31,6 +40,15 @@ export function Overview({guest, worker, post}: {guest: boolean; worker: boolean
     <div><h3>Find work in your city</h3><p>Browse open requests and read the job descriptions. When a request matches your trade, send the customer your quote.</p>
     <h3>Manage the booking</h3><p>If the customer selects your offer, confirm the booking. Once the repair is finished, mark the work complete so the customer can follow its progress.</p>
     {guest ? <Link to="/worker/login">Worker sign-in</Link> : worker && <Link to="/worker">View my work</Link>}</div>
+  </section>
+  <section className="chap pathways">
+    <div><h2>Getting ready for a visit.</h2></div>
+    <div>
+      <h3>Agree on what the quote covers</h3>
+      <p>If a part needs replacing, check who will supply it. For a cleaning job, agree on the rooms and surfaces you want included.</p>
+      <h3>Make the work area accessible</h3>
+      <p>For a sink repair, empty the cupboard underneath. For a sticking door, clear enough floor space for the worker to open it fully and see where it catches.</p>
+    </div>
   </section>
   <section id="repair-guide" className="chap repair-guide">
     <div><p className="section-label">Repair guide</p><h2>Before you book.</h2></div>
