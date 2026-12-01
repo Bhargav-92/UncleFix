@@ -1,53 +1,37 @@
-import { services } from "@/constants/services"
-import { Tile, Icon } from "@/components/service-icon"
-export function Overview({
-  customer,
-  post,
-}: {
-  customer: boolean
-  post?: (category: string) => void
-}) {
+import { Link } from "@tanstack/react-router"
+export function Overview({guest, worker, post}: {guest: boolean; worker: boolean; post?: (category: string) => void}) {
   return (
-    <>
-      <section className="hero">
-        <div className="herocopy">
-          <h1>
-            Small fixes.
-            <br />
-            Local hands.
-          </h1>
-          <p>Post a home repair and choose a worker from your city.</p>
-          {post && (
-            <button className="primary" onClick={() => post("")}>
-              <Icon name="plus" />
-              {customer ? "Post a job" : "Sign in to post a job"}
-            </button>
-          )}
-        </div>
-        <div
-          className="heroart"
-          role="img"
-          aria-label="Repair technician holding a drill"
-        />
-      </section>
-      <section className="service">
-        <h2>Home repair services</h2>
-        <div className="categories">
-          {services.map((c) =>
-            customer && post ? (
-              <button key={c} className="category" onClick={() => post(c)}>
-                <Tile name={c} />
-                {c}
-              </button>
-            ) : (
-              <div key={c} className="category">
-                <Tile name={c} />
-                {c}
-              </div>
-            )
-          )}
-        </div>
-      </section>
-    </>
+<article className="guide">
+  <section className="cover">
+    <div className="cover-copy">
+      <h1>Home repairs,<br /><em>close to home.</em></h1>
+      <p>UncleFix connects people who need a hand at home with workers in their city. From a leaking tap to a sticking door, it starts with a description of the job.</p>
+      <a href="#services">Explore the services</a>
+    </div>
+    <div className="cover-image" role="img" aria-label="An illustrated local repair technician holding a drill"></div>
+  </section>
+  <section id="services" className="chap services-chapter">
+    <div><h2>What needs fixing?</h2><p className="intro">A guide to the kinds of work you can request through UncleFix.</p></div>
+    <dl className="service-index">
+      <div><dt>Plumbing</dt><dd>Leaking taps, blocked drains and bathroom fittings.</dd></div>
+      <div><dt>Electrical</dt><dd>Faulty switches, light fittings and ceiling fans.</dd></div>
+      <div><dt>Carpentry</dt><dd>Sticking doors, loose hinges and furniture repairs.</dd></div>
+      <div><dt>Cleaning</dt><dd>Kitchen, bathroom and general household cleaning.</dd></div>
+      <div><dt>Other repairs</dt><dd>Describe the task if it falls outside these trades.</dd></div>
+    </dl>
+  </section>
+  <section id="customers" className="chap pathways">
+    <div><p className="section-label">For customers</p><h2>From a repair request to a booking.</h2></div>
+    <div><h3>Describe the problem</h3><p>Say what needs attention and where you’ve noticed it. A detail like “the kitchen tap drips even when it’s turned off” helps workers decide whether the job fits their skills.</p>
+    <h3>Compare quotes and choose</h3><p>Local workers can respond with a price. Review the offers, choose a worker and follow the booking once they confirm.</p>
+    {post && <button className="guide-link" onClick={() => post("")}>Post a repair request</button>}</div>
+  </section>
+  <section id="workers" className="chap pathways workers-chapter">
+    <div><p className="section-label">For workers</p><h2>Put your trade to work locally.</h2></div>
+    <div><h3>Find work in your city</h3><p>Browse open requests and read the job descriptions. When a request matches your trade, send the customer your quote.</p>
+    <h3>Manage the booking</h3><p>If the customer selects your offer, confirm the booking. Once the repair is finished, mark the work complete so the customer can follow its progress.</p>
+    {guest ? <Link to="/worker/login">Worker sign-in</Link> : worker && <Link to="/worker">View my work</Link>}</div>
+  </section>
+</article>
   )
 }

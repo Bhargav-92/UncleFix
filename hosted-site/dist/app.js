@@ -91,49 +91,80 @@ function balance() {
   return state.jobs.filter(j => paid(j) && !j.claimed && j.chosen === state.worker)
     .reduce((sum,j) => sum + net(j),0)
 }
+function renderApplication() {
+  const body = $("applicationBody")
+  if (state.application) {
+    body.textContent = state.application === "pending" ? "Your request is awaiting review. Check back here for the decision." : "Your worker request was declined."
+    return
+  }
+  const email = esc(state.account.email)
+  if (!state.emailVerified) {
+    body.innerHTML = '<p>Verify ' + email + ' with ChatGPT to link this request to your email.</p><a class="primary" target="_top" href="/signin-with-chatgpt?return_to=%2F%3Fjoin%3Dworker">Verify email</a>'
+    return
+  }
+  body.innerHTML = '<p>Apply as ' + email + '. The UncleFix owner will review your request.</p><form id="workerRequest"><label>Your trade<input name="trade" maxlength="100" required placeholder="e.g. Plumbing"></label><label>City you serve<input name="city" maxlength="60" required autocomplete="address-level2"></label>' + submit("Send worker request") + '</form>'
+}
+function renderReviews() {
+  $("reviewList").innerHTML = state.requests.length ? state.requests.map(r =>
+    '<article><h3>' + esc(r.name) + '</h3><p>' + esc(r.email) + ' · ' + esc(r.trade) + ' · ' + esc(r.city) + '</p><button class="primary" data-review="approve" data-applicant="' + Number(r.account) + '">Approve worker</button> <button class="secondary" data-review="decline" data-applicant="' + Number(r.account) + '">Decline</button></article>'
+  ).join("") : "<p>No pending worker requests.</p>"
+}
+async function reviewAction(action,data,button) {
+  button.disabled = true
+  try {
+    await refresh(action,data)
+    toast(action === "apply" ? "Request submitted" : "Decision saved")
+  } catch (error) {toast(error.message)}
+  finally {button.disabled = false}
+}
 function render() {
   route = location.hash.slice(1) || "overview"
-  if (role() === "worker") route = "worker"
-  else if (role() === "customer" && !["overview","jobs"].includes(route)) route = "jobs"
-  else if (!role() && !["overview","worker-login","signup","worker-signup"].includes(route)) route = route === "worker" ? "worker-login" : "login"
-  const customer = role() === "customer"
-  $("postLabel").textContent = customer ? "Post a job" : "Sign in to post a job"
-  $("categories").innerHTML = cats.map(c => customer
-    ? '<button class="category" data-new="' + c + '">' + tile(c) + c + '</button>'
-    : '<div class="category">' + tile(c) + c + '</div>'
-  ).join("")
+  if (route === "apply" && ready && !role()) sessionStorage.setItem("applyIntent","1")
+  if (route === "apply" && role()) sessionStorage.removeItem("applyIntent")
+  const reading = ["overview","services","customers","workers"].includes(route)
   const work = role() === "worker"
-  const login = ["login","worker-login","signup","worker-signup"].includes(route)
+  const applying = route === "apply" && !!role() && !work
+  if (!reading && !applying) {
+    if (role()) route = work ? "worker" : "jobs"
+    else route = route.endsWith("signup") ? "signup" : "login"
+  }
+  const login = route === "login" || route === "signup"
+  $("application").hidden = !applying
+  if (applying) renderApplication()
+  $("review").hidden = !state.requests || reading || applying
+  if (!$("review").hidden) renderReviews()
   $("account").hidden = !login
-  $("home").hidden = route !== "overview"
-  $("board").hidden = !role() || login
-  $("city").hidden = !role()
+  $("home").hidden = !reading
+  $("board").hidden = reading || applying || !role() || login
+  $("city").hidden = reading || !role()
   $("extra").hidden = route !== "jobs"
   $("place").textContent = state.city
   $("customerNav").hidden = role() !== "customer"
   $("workerNav").hidden = !work
-  $("overviewNav").hidden = work
+  
   $("loginNav").hidden = !!role()
   $("logoutNav").hidden = !state.authenticated
   $("accountSetup").hidden = !ready
-  $("workerEntry").hidden = !!role()
-  const workerEntry = route.startsWith("worker")
-  const registering = route.endsWith("signup")
-  const kind = workerEntry ? "worker" : "customer"
-  const heading = registering ? "Create a " + kind + " account" : (workerEntry ? "Worker" : "Customer") + " sign-in"
+  $("customerAction").hidden = work
+  for (const link of document.querySelectorAll("[data-repair]")) link.hidden = work
+  $("workerAction").href = work ? "#worker" : "#apply"
+  $("workerAction").textContent = work ? "Open worker desk" : state.application ? "View my worker request" : "Request to work with UncleFix"
+  $("workerEntry").hidden = work
+  const registering = route === "signup"
+  const heading = registering ? "Create an account" : "Sign in"
   $("entryTitle").textContent = heading
-  $("entryHint").textContent = workerEntry ? "Quote on local jobs and manage your bookings." : "Post a repair and follow your bookings."
+  $("entryHint").textContent = sessionStorage.getItem("applyIntent") ? "Use your UncleFix account to request worker access." : "Access your UncleFix account with your email."
   $("profileName").hidden = !registering
   $("profileName").querySelector("input").required = registering
   const password = $("accountSetup").elements.password
   password.minLength = registering ? 12 : 1
   password.autocomplete = registering ? "new-password" : "current-password"
   $("passwordHint").hidden = !registering
-  $("authSwitch").href = "#" + (workerEntry ? "worker-" : "") + (registering ? "login" : "signup")
-  $("authSwitch").textContent = registering ? "Already have an account? Sign in" : "Create a " + kind + " account"
+  $("authSwitch").href = "#" + (registering ? "login" : "signup")
+  $("authSwitch").textContent = registering ? "Already have an account? Sign in" : "Create an account"
   $("continue").textContent = registering ? "Create account" : "Sign in"
   if (login) document.title = heading + " | UncleFix"
-  else document.title = (work ? "Worker desk" : route === "jobs" ? "My jobs" : "Local home services") + " | UncleFix"
+  else document.title = (reading ? "Local home services" : work ? "Worker desk" : route === "jobs" ? "My jobs" : "Local home services") + " | UncleFix"
   document.querySelectorAll("nav a").forEach((a) => {
     if (a.hash === "#" + route) a.setAttribute("aria-current", "page")
     else a.removeAttribute("aria-current")
@@ -269,6 +300,7 @@ function withdrawal() {
 document.addEventListener("click", (e) => {
   const b = e.target.closest("button")
   if (!b) return
+  if (b.dataset.review) return reviewAction(b.dataset.review,{applicant:b.dataset.applicant},b)
   if (b.hasAttribute("data-close")) return $("modal").close()
   if (b.id === "city")
     return modal(
@@ -309,6 +341,13 @@ async function commit(action, data, button) {
   finally {if (button) button.disabled = false}
 }
 function enterWorkspace() {
+  if (sessionStorage.getItem("applyIntent")) {
+    sessionStorage.removeItem("applyIntent")
+    sessionStorage.removeItem("pendingCategory")
+    pendingCategory = null
+    location.hash = role() === "worker" ? "worker" : "apply"
+    return
+  }
   location.hash = role() === "worker" ? "worker" : "jobs"
   sessionStorage.removeItem("pendingCategory")
   if (role() === "customer" && pendingCategory !== null) {
@@ -321,6 +360,10 @@ document.addEventListener("submit", e => {
   e.preventDefault()
   const form = e.target
   const data = Object.fromEntries(new FormData(form))
+  if (form.id === "workerRequest") {
+    reviewAction("apply",data,e.submitter)
+    return
+  }
   if (form.id === "accountSetup") {
     submitAccount(form,e.submitter)
     return
@@ -330,7 +373,6 @@ document.addEventListener("submit", e => {
 async function submitAccount(form,button) {
   const registering = route.endsWith("signup")
   const fields = Object.fromEntries(new FormData(form))
-  fields.role = route.startsWith("worker") ? "worker" : "customer"
   button.disabled = true
   $("authError").textContent = ""
   try {
@@ -344,7 +386,8 @@ async function submitAccount(form,button) {
 $("logoutNav").addEventListener("click",async event => {
   event.preventDefault()
   try {
-    const entry = role() === "worker" ? "worker-login" : "login"
+    const entry = "login"
+    sessionStorage.removeItem("applyIntent")
     await refresh("logout")
     $("modal").close()
     $("modalbody").replaceChildren()
@@ -352,17 +395,28 @@ $("logoutNav").addEventListener("click",async event => {
     location.hash = entry
   } catch (error) {toast(error.message)}
 })
+document.querySelectorAll("[data-repair]").forEach(link => link.addEventListener("click", event => {
+  sessionStorage.removeItem("applyIntent")
+  event.preventDefault()
+  if (role() === "customer") return newJob("")
+  pendingCategory = ""
+  sessionStorage.setItem("pendingCategory", "")
+  location.hash = "login"
+}))
 window.addEventListener("hashchange", () => {
   if ($("modal").open) $("modal").close()
   $("authError").textContent = ""
   $("accountSetup").elements.password.value = ""
   render()
+  const section = document.getElementById(route)
+  if (section && section.closest(".guide")) section.scrollIntoView()
+  else window.scrollTo(0,0)
 })
 document
   .querySelectorAll("[data-icon]")
   .forEach((el) => (el.innerHTML = icon(el.dataset.icon)))
 const joinRole = new URLSearchParams(location.search).get("join")
-if (joinRole) history.replaceState(null,"",joinRole === "worker" ? "/#worker-login" : "/#login")
+if (joinRole) history.replaceState(null,"",joinRole === "worker" ? "/#apply" : "/#login")
 render()
 async function start() {
   try {

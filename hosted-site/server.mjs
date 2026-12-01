@@ -1,4 +1,3 @@
-const roles = ['customer', 'worker']
 const categories = ['Plumbing', 'Electrical', 'Carpentry', 'Cleaning', 'Other']
 const json = (data, status = 200) => Response.json(data, {status, headers: {'Cache-Control':'private, no-store'}})
 const fail = (message, status) => { throw json({error:message}, status) }
@@ -6,7 +5,7 @@ function field(value, limit) {
   if (typeof value !== 'string' || !value.trim() || value.trim().length > limit) fail('Check the form fields.', 400)
   return value.trim()
 }
-async function dashboard(db, account) {
+async function dashboard(db, account, access) {
   const worker = account.role === 'worker'
   const query = worker
     ? db.prepare("SELECT * FROM jobs WHERE (stage='Open' AND city=?) OR chosen=? ORDER BY rowid DESC").bind(account.city,account.id)
@@ -17,7 +16,9 @@ async function dashboard(db, account) {
     if (worker) job.offers = job.offers.filter(o => o.worker === account.id)
     return {...job,id:row.id,stage:row.stage,chosen:row.chosen,claimed:row.claimed}
   })
-  return {account:{id:account.id,name:account.name,role:account.role},city:account.city,jobs}
+  const application = await db.prepare('SELECT status FROM worker_requests WHERE account=?').bind(account.id).first()
+  const requests = access.owner ? (await db.prepare("SELECT r.account,r.trade,r.city,a.email,a.name FROM worker_requests r JOIN accounts a ON a.id=r.account WHERE r.status='pending' ORDER BY r.created").all()).results : null
+  return {application:application?.status,requests,emailVerified:access.email === account.email,account:{id:account.id,name:account.name,role:account.role,email:account.email},city:account.city,jobs}
 }
 const cookieName = '__Host-unclefix'
 const lifetime = 7 * 24 * 60 * 60
@@ -41,7 +42,7 @@ async function limit(db,key,maximum,now) {
     .bind(key,now+900,now,now).first()
   if (count.attempts > maximum) fail('Too many attempts. Try again in 15 minutes.',429)
 }
-async function authenticate(db, request, d, now) {
+async function authenticate(db, request, d, now, access) {
   const email = field(d.email,254).toLowerCase()
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || typeof d.password !== 'string' || !d.password.length || d.password.length>256) fail('Enter a valid email and password.',400)
   await db.prepare('DELETE FROM auth_limits WHERE expires<=?').bind(now).run()
@@ -49,17 +50,16 @@ async function authenticate(db, request, d, now) {
   await limit(db,'email:'+await digest(email),12,now)
   let account
   if (d.action === 'register') {
-    if (!roles.includes(d.role) || d.password.length<12) fail('Use a password of at least 12 characters.',400)
+    if (d.password.length<12) fail('Use a password of at least 12 characters.',400)
     const name = field(d.name,70)
     const salt = random(16)
     const passwordHash = salt+':'+await hashPassword(d.password,salt)
     const legacyId = request.headers.get('oai-authenticated-user-id')
     const legacyEmail = request.headers.get('oai-authenticated-user-email')?.toLowerCase()
     const legacy = legacyId && legacyEmail === email && await db.prepare('SELECT * FROM accounts WHERE identity=?').bind(legacyId).first()
-    if (legacy && legacy.role !== d.role) fail('Use the sign-up page for your existing account type.',409)
     const changes = legacy
       ? await db.prepare('UPDATE OR IGNORE accounts SET email=?,password_hash=? WHERE id=? AND email IS NULL').bind(email,passwordHash,legacy.id).run()
-      : await db.prepare('INSERT OR IGNORE INTO accounts(identity,name,role,email,password_hash) VALUES(?,?,?,?,?)').bind('email:'+random(24),name,d.role,email,passwordHash).run()
+      : await db.prepare('INSERT OR IGNORE INTO accounts(identity,name,role,email,password_hash) VALUES(?,?,?,?,?)').bind('email:'+random(24),name,'customer',email,passwordHash).run()
     if (!changes.meta.changes) fail('Account creation was unavailable. Try signing in.',409)
     account = await db.prepare('SELECT * FROM accounts WHERE email=?').bind(email).first()
   } else {
@@ -72,16 +72,18 @@ async function authenticate(db, request, d, now) {
   }
   const token = random(32)
   await db.batch([db.prepare('DELETE FROM sessions WHERE expires<=?').bind(now),db.prepare('INSERT INTO sessions VALUES(?,?,?)').bind(await digest(token),account.id,now+lifetime)])
-  return setCookie(json({authenticated:true,...await dashboard(db,account)}),token,lifetime)
+  return setCookie(json({authenticated:true,...await dashboard(db,account,access)}),token,lifetime)
 }
 export async function api(request, env) {
   try {
     const db = env.DB
+    const email = request.headers.get('oai-authenticated-user-email')?.trim().toLowerCase()
+    const access = {email, owner:!!email && email === env.UNCLEFIX_OWNER_EMAIL?.trim().toLowerCase()}
     const token = (request.headers.get('cookie') || '').match(/(?:^|;\s*)__Host-unclefix=([a-f0-9]{64})(?:;|$)/)?.[1]
     const now = Math.floor(Date.now()/1000)
     const sessionKey = token && await digest(token)
     const account = sessionKey && await db.prepare('SELECT a.* FROM accounts a JOIN sessions s ON s.account=a.id WHERE s.digest=? AND s.expires>?').bind(sessionKey,now).first()
-    if (request.method === 'GET') return json(account ? {authenticated:true,...await dashboard(db,account)} : {authenticated:false})
+    if (request.method === 'GET') return json(account ? {authenticated:true,...await dashboard(db,account,access)} : {authenticated:false})
     if (request.method !== 'POST') fail('Method unavailable.',405)
     if (request.headers.get('origin') !== new URL(request.url).origin || !request.headers.get('content-type')?.startsWith('application/json')) fail('Request denied.',403)
     const d = await request.json().catch(()=>null)
@@ -90,11 +92,30 @@ export async function api(request, env) {
       if (sessionKey) await db.prepare('DELETE FROM sessions WHERE digest=?').bind(sessionKey).run()
       return setCookie(json({authenticated:false}),'',0)
     }
-    if (['login','register'].includes(d.action)) return await authenticate(db,request,d,now)
+    if (['login','register'].includes(d.action)) return await authenticate(db,request,d,now,access)
     {
       if (!account) fail('Please sign in to continue.',401)
       const worker = account.role === 'worker'
-      if (d.action === 'cityform') {
+      if (d.action === 'apply') {
+        if (worker || !account.email || access.email !== account.email) fail('Verify your account email before applying.',403)
+        const city = field(d.city,60)
+        const trade = field(d.trade,100)
+        await db.prepare("INSERT INTO worker_requests(account,city,trade) VALUES(?,?,?) ON CONFLICT(account) DO NOTHING").bind(account.id,city,trade).run()
+      } else if (d.action === 'approve' || d.action === 'decline') {
+        if (!access.owner) fail('Only the UncleFix owner can review requests.',403)
+        const id = Number(d.applicant)
+        if (!Number.isSafeInteger(id)) fail('Invalid application.',400)
+        const status = d.action === 'approve' ? 'approved' : 'declined'
+        const decision = db.prepare("UPDATE worker_requests SET status=? WHERE account=? AND status='pending'").bind(status,id)
+        const statements = []
+        if (status === 'approved') {
+          statements.push(db.prepare("UPDATE accounts SET role='worker',city=(SELECT city FROM worker_requests WHERE account=?) WHERE id=? AND EXISTS(SELECT 1 FROM worker_requests WHERE account=? AND status='pending')").bind(id,id,id))
+        }
+        statements.push(decision)
+        const result = (await db.batch(statements)).at(-1)
+        if (!result.meta.changes) fail('This application has already been reviewed.',409)
+        if (account.id === id && status === 'approved') account.role='worker'
+      } else if (d.action === 'cityform') {
         account.city = field(d.city,60)
         await db.prepare('UPDATE accounts SET city=? WHERE id=?').bind(account.city,account.id).run()
       } else if (d.action === 'newjob' && !worker) {
@@ -127,7 +148,7 @@ export async function api(request, env) {
         if (!result.meta.changes) fail('The job changed. Refresh and try again.',409)
       }
     }
-    return json({authenticated:true,...await dashboard(db,account)})
+    return json({authenticated:true,...await dashboard(db,account,access)})
   } catch (error) {
     return error instanceof Response ? error : json({error:'Could not load your workspace. Please try again.'},500)
   }

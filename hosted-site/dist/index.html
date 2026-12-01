@@ -1,20 +1,53 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#faf9f5"><meta name="description" content="Post a home repair, compare local worker quotes and manage your booking with UncleFix."><title>UncleFix | Local home services</title><link rel="stylesheet" href="style.css"><script defer src="app.js"></script></head>
-<body><header><div class="bar"><a href="#overview" class="brand" aria-label="UncleFix home"><span class="brandmark" data-icon="tool"></span>UncleFix<span class="branddot">.</span></a><nav aria-label="Main navigation"><a id="overviewNav" href="#overview">Overview</a><a id="customerNav" href="#jobs" hidden>My jobs</a><a id="workerNav" href="#worker" hidden>Worker desk</a><a id="loginNav" href="#login">Customer sign-in</a><a id="logoutNav" href="#logout" hidden>Log out</a></nav><button class="city" id="city" hidden><span data-icon="pin"></span><span id="place">Mumbai</span><span data-icon="down"></span></button></div></header>
+<body><header><div class="bar"><a href="#overview" class="brand" aria-label="UncleFix home"><span class="brandmark" data-icon="tool"></span>UncleFix<span class="branddot">.</span></a><nav aria-label="Main navigation"><a id="overviewNav" href="#overview">About</a><a href="#services">Services</a><a href="#customers">How it works</a><a href="#workers">Work with us</a><a id="customerNav" href="#jobs" hidden>My jobs</a><a id="workerNav" href="#worker" hidden>Worker desk</a><a id="loginNav" href="#login">Sign in</a><a id="logoutNav" href="#logout" hidden>Log out</a></nav><button class="city" id="city" hidden><span data-icon="pin"></span><span id="place">Mumbai</span><span data-icon="down"></span></button></div></header>
 <main><p id="loadError" role="alert" hidden>Your account could not be loaded. <button id="retry" class="secondary">Try again</button></p>
 <section id="account" class="entry" aria-labelledby="entryTitle" hidden>
-<div class="entry-form"><h1 id="entryTitle">Customer sign-in</h1><p id="entryHint">Manage your home repairs.</p>
+<div class="entry-form"><h1 id="entryTitle">Sign in</h1><p id="entryHint">Manage your home repairs.</p>
 <form id="accountSetup" method="post" hidden>
 <label id="profileName" hidden>Display name<input name="name" maxlength="70" autocomplete="name"></label>
 <label>Email address<input name="email" type="email" maxlength="254" autocomplete="username" required></label>
 <label>Password<input name="password" type="password" maxlength="256" autocomplete="current-password" required></label>
 <small id="passwordHint" hidden>Use at least 12 characters.</small><span id="authError" role="alert"></span>
 <button id="continue" class="primary">Sign in</button></form>
-<p><a id="authSwitch" href="#signup">Create a customer account</a></p></div>
-<div class="heroart" aria-hidden="true"></div></section><div id="home"><section class="hero"><div class="herocopy"><h1>Small fixes.<br>Local hands.</h1><p>Post a home repair and choose a worker from your city.</p><button class="primary" data-new=""><span data-icon="plus"></span><span id="postLabel">Sign in to post a job</span></button></div><div class="heroart" role="img" aria-label="A repair technician holding a drill against an illustrated neighborhood backdrop"></div></section>
-<section class="service"><h2>Home repair services</h2><div class="categories" id="categories"></div></section></div>
+<p><a id="authSwitch" href="#signup">Create an account</a></p></div>
+<div class="heroart" aria-hidden="true"></div></section><div id="home"><article class="guide">
+  <section class="cover">
+    <div class="cover-copy">
+      <h1>One place for<br><em>home repairs.</em></h1>
+      <p>Tell UncleFix what needs fixing. Compare quotes from tradespeople in your city, choose who you want to hire, and follow your repair from booking to completion.</p>
+      <div class="cover-actions"><a class="primary" data-repair href="#login">Post a repair</a><a href="#services">Explore services</a></div>
+    </div>
+    <div class="cover-image" role="img" aria-label="An illustrated local repair technician holding a drill"></div>
+  </section>
+  <section id="services" class="chap services-chapter">
+    <div><h2>What needs fixing?</h2><p class="intro">From the kitchen sink to the ceiling fan, find the right trade for the job.</p></div>
+    <dl class="service-index">
+      <div><dt>Plumbing</dt><dd>Leaking taps, blocked drains and bathroom fittings.</dd></div>
+      <div><dt>Electrical</dt><dd>Faulty switches, light fittings and ceiling fans.</dd></div>
+      <div><dt>Carpentry</dt><dd>Sticking doors, loose hinges and furniture repairs.</dd></div>
+      <div><dt>Cleaning</dt><dd>Kitchen, bathroom and general household cleaning.</dd></div>
+      <div><dt>Other repairs</dt><dd>Describe the task if it falls outside these trades.</dd></div>
+    </dl>
+  </section>
+  <section id="customers" class="chap pathways">
+    <div><p class="section-label">How UncleFix works</p><h2>Your repair, step by step.</h2></div>
+    <div><h3>Describe the problem</h3><p>Say what needs attention and where you’ve noticed it. A detail like “the kitchen tap drips even when it’s turned off” helps workers decide whether the job fits their skills.</p>
+    <h3>Compare quotes and choose</h3><p>Local workers can respond with a price. Review the offers, choose a worker and follow the booking once they confirm.</p>
+    <h3>Follow the work</h3><p>See when your worker confirms the booking and marks the job complete. After recording a demo payment, you can rate the work and leave a review.</p>
+    <a data-repair id="customerAction" href="#login">Post a repair request</a></div>
+  </section>
+  <section id="workers" class="chap pathways workers-chapter">
+    <div><p class="section-label">For workers</p><h2>Put your trade to work locally.</h2></div>
+    <div><h3>Bring your skills to UncleFix</h3><p>Tell us your trade and the city you serve. We review your request and, if approved, give your existing account worker access.</p>
+    <h3>Quote on the jobs that fit</h3><p>Read local repair requests, send a price, and manage the bookings customers choose you for. Use the same email each time you sign in.</p>
+    <a id="workerAction" href="#apply">Request to work with UncleFix</a></div>
+  </section>
+</article></div>
+<section id="application" class="request-panel" hidden><h1>Work with UncleFix</h1><div id="applicationBody"></div></section>
+<section id="review" class="request-panel" hidden><h2>Worker requests</h2><div id="reviewList"></div></section>
 <section id="board" hidden class="board"><div class="sectionhead"><div><h2 id="boardtitle">My jobs</h2><p id="boardhint">Follow applications and manage your repairs.</p></div><button id="extra" class="secondary" hidden>Post a job</button></div><div id="wallet"></div><div id="rows"></div></section>
-<noscript>Enable JavaScript to post jobs and explore the interactive prototype.</noscript></main>
-<footer><strong>UncleFix.</strong><a id="workerEntry" href="#worker-login">Worker sign-in</a><span>Local home services · Demo payments</span></footer>
+<noscript>Enable JavaScript to sign in and manage bookings.</noscript></main>
+<footer><strong>UncleFix.</strong><a id="workerEntry" href="#apply">Work with UncleFix</a><span>Local home services · Demo payments</span></footer>
 <dialog id="modal" aria-labelledby="modaltitle"><div class="modalhead"><h2 id="modaltitle"></h2><button class="close" aria-label="Close dialog" data-close>×</button></div><div id="modalbody"></div></dialog><div id="notice" role="status"></div></body></html>
 

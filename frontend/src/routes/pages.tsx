@@ -23,10 +23,13 @@ export function Layout() {
             UncleFix<span className="branddot">.</span>
           </Link>
           <nav aria-label="Main navigation">
-            <Link to="/">Overview</Link>
+            <Link to="/">About</Link>
+            <Link to="/" hash="services">Services</Link>
+            <Link to="/" hash="customers">For customers</Link>
+            <Link to="/" hash="workers">For workers</Link>
             {role ? (
               <>
-                <Link to={dashboards[role]}>My workspace</Link>
+                <Link to={dashboards[role]}>{role === "worker" ? "My work" : role === "customer" ? "My repairs" : "My workspace"}</Link>
                 <button
                   className="text-button"
                   onClick={async () => {
@@ -38,7 +41,9 @@ export function Layout() {
                 </button>
               </>
             ) : (
-              <Link to="/login">Customer sign-in</Link>
+              <>
+                <Link to="/login">Sign in</Link>
+              </>
             )}
           </nav>
         </div>
@@ -59,7 +64,8 @@ export function Home() {
   const role = useSession().state.account?.role
   return (
     <Overview
-      customer={role === "customer"}
+      guest={!role}
+      worker={role === "worker"}
       post={
         role && role !== "customer"
           ? undefined
