@@ -51,11 +51,11 @@ export function Layout() {
       <main>
         <Outlet />
       </main>
-      <footer>
-        <strong>UncleFix.</strong>
-        <Link to="/worker/login">Worker sign-in</Link>
-        <span>Local home services</span>
-      </footer>
+      <footer className="site-footer">
+  <div><strong>UncleFix.</strong><p>Local home repairs, from the first quote to the finished job.</p></div>
+  <nav aria-label="Repair resources"><h2>Repair resources</h2><Link to="/" hash="services">Service directory</Link><Link to="/" hash="customers">How bookings work</Link><Link to="/" hash="repair-guide">Before you book</Link></nav>
+  <nav aria-label="For tradespeople"><h2>For tradespeople</h2><Link to="/" hash="workers">How to find work</Link><Link to="/worker/login">Worker sign-in</Link></nav>
+</footer>
     </>
   )
 }

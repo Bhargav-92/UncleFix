@@ -93,3 +93,18 @@ footer {flex-wrap:wrap}
 .request-panel p {margin:1rem 0}
 .request-panel form {display:grid;gap:1rem;max-width:32rem}
 .request-panel article {padding:1rem 0;border-bottom:1px solid var(--line)}
+
+.repair-guide details { border-bottom: 1px solid var(--rule); }
+.repair-guide details:first-child { border-top: 1px solid var(--rule); }
+.repair-guide summary { padding: 1rem 0; cursor: pointer; font-size: 1.1rem; font-weight: 650; }
+.repair-guide details p { margin: 0 0 1.25rem; max-width: 55ch; line-height: 1.65; color: var(--muted); }
+footer.site-footer { display: grid; grid-template-columns: 2fr 1fr 1fr; align-items: start; gap: 2rem; padding-block: clamp(2rem, 5vw, 4rem); }
+.site-footer strong { font: 600 1.8rem Georgia, serif; color: var(--ink); }
+.site-footer p { max-width: 30ch; line-height: 1.5; font-size: 1rem; }
+.site-footer nav { display: grid; justify-items: start; gap: .6rem; }
+.site-footer h2 { font-size: 1rem; margin: 0 0 .4rem; color: var(--ink); }
+.site-footer a { font-size: 1rem; color: var(--indigo); text-underline-offset: .22em; }
+@media (max-width: 650px) {
+  footer.site-footer { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .site-footer > div { grid-column: 1 / -1; }
+}

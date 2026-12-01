@@ -32,6 +32,14 @@ export function Overview({guest, worker, post}: {guest: boolean; worker: boolean
     <h3>Manage the booking</h3><p>If the customer selects your offer, confirm the booking. Once the repair is finished, mark the work complete so the customer can follow its progress.</p>
     {guest ? <Link to="/worker/login">Worker sign-in</Link> : worker && <Link to="/worker">View my work</Link>}</div>
   </section>
+  <section id="repair-guide" className="chap repair-guide">
+    <div><p className="section-label">Repair guide</p><h2>Before you book.</h2></div>
+    <div>
+      <details open><summary>What should I put in my request?</summary><p>Name the item, the room and the problem you can see. For example, “The hinge on the lower kitchen cabinet is loose and the door catches on the frame.” Mention how many items need attention.</p></details>
+      <details><summary>Which service should I choose?</summary><p>Choose the trade that fits the work. A leaking sink belongs under plumbing, while a loose cabinet door belongs under carpentry. Choose Other repairs if you are unsure.</p></details>
+      <details><summary>How do I compare quotes?</summary><p>Read each offer alongside your original request. For a tap replacement, check whether the price covers the new tap as well as the work to fit it. Clarify anything missing before choosing a worker.</p></details>
+    </div>
+  </section>
 </article>
   )
 }

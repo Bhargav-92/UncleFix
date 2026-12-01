@@ -121,7 +121,7 @@ function render() {
   route = location.hash.slice(1) || "overview"
   if (route === "apply" && ready && !role()) sessionStorage.setItem("applyIntent","1")
   if (route === "apply" && role()) sessionStorage.removeItem("applyIntent")
-  const reading = ["overview","services","customers","workers"].includes(route)
+  const reading = ["overview","services","customers","workers","repair-guide"].includes(route)
   const work = role() === "worker"
   const applying = route === "apply" && !!role() && !work
   if (!reading && !applying) {
