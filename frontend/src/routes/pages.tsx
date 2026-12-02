@@ -23,8 +23,9 @@ export function Layout() {
             UncleFix<span className="branddot">.</span>
           </Link>
           <nav aria-label="Main navigation">
-            <Link to="/" hash="about">About</Link>
-            <Link to="/" hash="services">Services</Link>
+            <Link to="/" activeOptions={{ exact: true, includeHash: true }}>Home</Link>
+            <Link to="/" hash="about" activeOptions={{ exact: true, includeHash: true }}>About</Link>
+            <Link to="/" hash="services" activeOptions={{ exact: true, includeHash: true }}>Services</Link>
             {role ? (
               <>
                 <Link to={dashboards[role]}>{role === "worker" ? "My work" : role === "customer" ? "My repairs" : "My workspace"}</Link>

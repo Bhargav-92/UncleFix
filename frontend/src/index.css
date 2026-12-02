@@ -611,3 +611,47 @@ footer.site-footer {
 .site-footer strong, .site-footer h2 { color: white; }
 .site-footer a { color: #e0ddff; }
 .site-footer a:hover, .site-footer a:focus-visible { color: white; }
+
+/* A paper-photo frame and a painted underline for the landing page. */
+.guide .cover { --violet: #5538a1; --lemon: #ffdc64; }
+.guide .cover h1 em {
+  color: var(--violet);
+  background: linear-gradient(177deg, transparent 73%, var(--lemon) 74% 88%, transparent 89%);
+}
+.guide .cover-image {
+  position: relative;
+  border: 2px solid var(--ink);
+  border-radius: 1.5rem .5rem 1.5rem .5rem;
+  box-shadow: .35rem .35rem 0 var(--violet);
+}
+.guide .cover-image::before {
+  content: "";
+  position: absolute;
+  width: 4.5rem;
+  height: 1.25rem;
+  top: -.45rem;
+  right: 1.35rem;
+  background: repeating-linear-gradient(110deg, #ffdc64 0 6px, #f9cc47 6px 8px);
+  transform: rotate(8deg);
+}
+footer.site-footer, footer.site-footer :is(strong, p, small, h2, a, a[aria-current]) {
+  color: #fff;
+}
+footer.site-footer a:hover, footer.site-footer a:focus-visible {
+  text-decoration: underline;
+  text-decoration-color: #ffdc64;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .guide .cover-copy { animation: unclefix-arrive .5s ease-out both; }
+  .guide .cover-image { animation: unclefix-photo .6s ease-out both; }
+  .bar .brandmark { transition: transform .2s ease-out; }
+  .bar .brand:is(:hover, :focus-visible) .brandmark { transform: rotate(-9deg); }
+}
+@keyframes unclefix-arrive {
+  from { opacity: 0; transform: translateY(.6rem); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes unclefix-photo {
+  from { transform: translateY(.45rem) rotate(1deg); }
+  to { transform: translateY(0) rotate(0); }
+}
