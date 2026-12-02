@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#faf9f5"><meta name="description" content="Post a home repair, compare local worker quotes and manage your booking with UncleFix."><title>UncleFix | Local home services</title><link rel="stylesheet" href="style.css"><script defer src="app.js"></script></head>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#faf9f5"><meta name="description" content="Post a home repair, compare local worker quotes and manage your booking with UncleFix."><title>UncleFix | Local home services</title><link rel="stylesheet" href="style.css"><script defer src="app.js"></script><script defer src="gsap.min.js"></script><script defer src="ScrollTrigger.min.js"></script><script defer src="motion.js"></script></head>
 <body><header><div class="bar"><a href="#overview" class="brand" aria-label="UncleFix home"><span class="brandmark" data-icon="tool"></span>UncleFix<span class="branddot">.</span></a><nav aria-label="Main navigation"><a id="overviewNav" href="#overview">Home</a><a href="#about">About</a><a href="#services">Services</a><a id="customerNav" href="#jobs" hidden>My jobs</a><a id="workerNav" href="#worker" hidden>Worker desk</a><a id="loginNav" href="#login">Sign in</a><a id="logoutNav" href="#logout" hidden>Log out</a></nav><button class="city" id="city" hidden><span data-icon="pin"></span><span id="place">Mumbai</span><span data-icon="down"></span></button></div></header>
 <main><p id="loadError" role="alert" hidden>Your account could not be loaded. <button id="retry" class="secondary">Try again</button></p>
 <section id="account" class="entry" aria-labelledby="entryTitle" hidden>
@@ -14,11 +14,12 @@
 <div class="heroart" aria-hidden="true"></div></section><div id="home"><article class="guide">
   <section id="overview" class="cover">
     <div class="cover-copy">
-      <h1>Get it<br><em>fixed.</em></h1>
+      <h1 aria-label="Get it fixed."><span class="title-mask"><span>Get it</span></span> <span class="title-mask"><em>fixed.</em></span></h1>
       <p>A door that sticks. A tap that drips. Tell local tradespeople what needs fixing, compare their quotes and book the right hands for the job.</p>
       <div class="cover-actions"><a class="primary" data-repair href="#login">Post a repair</a><a href="#services">Explore services</a></div>
     </div>
-    <div class="cover-image" role="img" aria-label="A carpenter guiding a hand plane along a timber door at his workbench"></div>
+    <div class="cover-image"><img class="drill-portrait" src="hero.jpg" alt="A smiling tradesperson holding a cordless drill against an orange architectural drawing" fetchpriority="high"><div class="reveal-slats" aria-hidden="true"><i></i><i></i><i></i><i></i></div></div>
+    <div class="cover-rule" aria-hidden="true"></div>
   </section>
   <section id="about" class="chap pathways">
     <div><h2>About UncleFix</h2></div>

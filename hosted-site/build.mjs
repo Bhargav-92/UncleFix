@@ -2,7 +2,7 @@ import { readFileSync, writeFileSync, mkdirSync, copyFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 process.chdir(fileURLToPath(new URL('.', import.meta.url)))
 const assets = {}
-for (const [file,type] of Object.entries({'index.html':'text/html','style.css':'text/css','app.js':'text/javascript','hero.jpg':'image/jpeg','workshop.jpg':'image/jpeg'})) {
+for (const [file,type] of Object.entries({'index.html':'text/html','style.css':'text/css','app.js':'text/javascript','gsap.min.js':'text/javascript','ScrollTrigger.min.js':'text/javascript','motion.js':'text/javascript','hero.jpg':'image/jpeg','workshop.jpg':'image/jpeg'})) {
   assets['/'+file] = [type,readFileSync('dist/'+file).toString('base64')]
 }
 const handler = `

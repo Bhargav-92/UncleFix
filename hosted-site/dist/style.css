@@ -202,3 +202,34 @@ footer.site-footer a:hover, footer.site-footer a:focus-visible { text-decoration
   from { transform: translateY(-.45rem) rotate(-1deg); }
   to { opacity: 1; transform: none; }
 }
+.guide .cover-image { position: relative; overflow: hidden; }
+main:has(#home:not([hidden])) { width: 100%; max-width: none; }
+.guide > .chap { width: min(92%, 1280px); margin-inline: auto; }
+.guide .cover {
+  margin: 0; padding: 0 0 12px;
+  grid-template-columns: minmax(0, .82fr) minmax(0, 1.18fr);
+  background: #202720;
+  min-height: clamp(33rem, calc(100svh - 76px), 62vw);
+}
+.guide .cover-copy { padding: clamp(2rem, 5vw, 7rem); }
+.guide .cover h1 { animation: none; font-size: clamp(4rem, 8.1vw, 11rem); line-height: .98; }
+.title-mask { display: block; overflow: hidden; }
+.title-mask > * { display: block; }
+.guide .cover-image { min-height: 0; background: #fa7916; }
+.drill-portrait { position: absolute; width: 100%; height: 100%; object-fit: cover; object-position: 48% 50%; }
+.reveal-slats { position: absolute; inset: 0; display: flex; pointer-events: none; }
+.reveal-slats i { flex: 1; background: #202720; transform: scaleY(0); transform-origin: center top; }
+.cover-rule {
+  position: absolute; bottom: 0; height: 12px; left: 0; right: 0;
+  background: repeating-linear-gradient(90deg, #202720 0 1px, transparent 1px 10px) left bottom / 100% 5px no-repeat,
+              repeating-linear-gradient(90deg, #202720 0 2px, transparent 2px 50px), var(--signal);
+  transform-origin: left;
+}
+@media (max-width: 740px) {
+  .guide .cover { grid-template-columns: 1fr; min-height: 0; }
+  .guide .cover-copy { padding: 2rem 5%; }
+  .guide .cover h1 { font-size: clamp(3.1rem, 10vw, 4.6rem); }
+  .title-mask { display: inline-block; vertical-align: bottom; }
+  .guide .cover-copy p { margin: 1rem 0; }
+  .guide .cover-image { aspect-ratio: 1.5; }
+}

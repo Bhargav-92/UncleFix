@@ -1,3 +1,4 @@
+import drillPortrait from "@/assets/hero.jpg"
 import { Icon } from "@/components/service-icon"
 import { Link } from "@tanstack/react-router"
 export function Overview({guest, worker, post}: {guest: boolean; worker: boolean; post?: (category: string) => void}) {
@@ -5,14 +6,18 @@ export function Overview({guest, worker, post}: {guest: boolean; worker: boolean
 <article className="guide">
   <section id="overview" className="cover">
     <div className="cover-copy">
-      <h1>Get it<br /><em>fixed.</em></h1>
+      <h1 aria-label="Get it fixed."><span className="title-mask"><span>Get it</span></span>{" "}<span className="title-mask"><em>fixed.</em></span></h1>
       <p>A door that sticks. A tap that drips. Tell local tradespeople what needs fixing, compare their quotes and book the right hands for the job.</p>
       <div className="cover-actions">
         {post && <button className="primary" onClick={() => post("")}>Post a repair</button>}
         <Link to="/" hash="services">Explore services</Link>
       </div>
     </div>
-    <div className="cover-image" role="img" aria-label="A carpenter guiding a hand plane along a timber door at his workbench"></div>
+    <div className="cover-image">
+      <img className="drill-portrait" src={drillPortrait} alt="A smiling tradesperson holding a cordless drill against an orange architectural drawing" fetchPriority="high" />
+      <div className="reveal-slats" aria-hidden="true"><i /><i /><i /><i /></div>
+    </div>
+    <div className="cover-rule" aria-hidden="true" />
   </section>
   <section id="about" className="chap pathways">
     <div><h2>About UncleFix</h2></div>
