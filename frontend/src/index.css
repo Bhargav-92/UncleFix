@@ -792,3 +792,78 @@ main:has(.guide) { width: 100%; max-width: none; }
   from { translate: 0 .7rem; opacity: .7; }
   to { translate: 0 0; opacity: 1; }
 }
+
+/* About pairs the workshop portrait with the two sides of a repair. */
+#about > div:first-child {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: grid;
+  align-items: end;
+  min-height: clamp(17rem, 26vw, 23rem);
+  padding: clamp(1.3rem, 3vw, 2.5rem);
+  background: #242a23;
+  box-shadow: .4rem .4rem 0 var(--signal);
+}
+#about > div:first-child::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(0deg, #111a10ef, transparent 74%), url("./assets/workshop.jpg") center 43% / cover;
+}
+#about h2 { color: white; font-size: clamp(2.7rem, 5.6vw, 5rem); }
+#about > div:last-child { align-self: center; }
+#about h3 {
+  width: fit-content;
+  padding: .32em .65em;
+  background: var(--signal);
+  transform: rotate(-1.5deg);
+  color: var(--ink);
+}
+#about h3:nth-of-type(2) { transform: rotate(1deg); background: #dce5cb; }
+#about p:last-child { margin-bottom: 0; }
+
+/* The directory opens like a tool drawer beside a gridded workshop sign. */
+#services { align-items: stretch; }
+#services > div {
+  padding: clamp(1.5rem, 3.5vw, 3.5rem);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+  background-color: #233528;
+  background-image: linear-gradient(#ffffff10 1px, transparent 1px), linear-gradient(90deg, #ffffff10 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+#services h2 { color: var(--signal); max-width: 9ch; font-size: clamp(2.7rem, 5.6vw, 5rem); }
+#services .intro { color: #f0f3e9; }
+#services .service-index { align-self: center; min-width: 0; }
+#services dt svg { border-radius: .3rem; }
+#services .service-index > :nth-child(2) svg { background: #ffd0aa; }
+#services .service-index > :nth-child(3) svg { background: #cfdfbf; }
+#services .service-index > :nth-child(4) svg { background: #bde4e7; }
+#services .service-index > :nth-child(5) svg { background: #e0cbea; }
+@media (min-width: 741px) {
+  #services { grid-template-columns: minmax(0,1.25fr) minmax(0,.85fr); }
+  #services > div { grid-column: 2; grid-row: 1; }
+  #services .service-index { grid-column: 1; grid-row: 1; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    #about > div:first-child { view-timeline-name: --workshop-photo; }
+    #about > div:first-child::before {
+      animation: workshop-focus linear both;
+      animation-timeline: --workshop-photo;
+      animation-range: entry 0% cover 75%;
+    }
+    #services h2 { animation-name: sign-align; }
+    #services .service-index > div {
+      animation-name: drawer-align;
+      animation-range: entry 0% entry 100%;
+    }
+  }
+}
+@keyframes workshop-focus { from { transform: scale(1.16); } to { transform: scale(1); } }
+@keyframes sign-align { from { translate: .35em 0; rotate: 3deg; } to { translate: 0; rotate: 0deg; } }
+@keyframes drawer-align { from { transform: translateX(-1rem); opacity: .65; } to { transform: translateX(0); opacity: 1; } }
