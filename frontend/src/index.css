@@ -749,3 +749,46 @@ main:has(.guide) { width: 100%; max-width: none; }
 @keyframes lift-title { from { transform: translateY(105%); } to { transform: translateY(0); } }
 @keyframes extend-rule { from { transform: scaleX(0); } to { transform: scaleX(1); } }
 @keyframes drill-closeup { from { transform: scale(1); } to { transform: scale(var(--zoom)); } }
+
+/* Each chapter follows the measuring rule introduced in the cover. */
+.guide .chap h2::before {
+  content: "";
+  display: block;
+  width: 3rem;
+  height: .45rem;
+  margin-bottom: .75rem;
+  background: repeating-linear-gradient(90deg, var(--ink) 0 1px, transparent 1px 8px) left bottom / 100% 45% no-repeat, var(--signal);
+  transform-origin: left;
+}
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .guide .chap h2 {
+      view-timeline-name: --chapter-title;
+      animation: chapter-title linear both;
+      animation-timeline: --chapter-title;
+      animation-range: entry 0% entry 100%;
+    }
+    .guide .chap h2::before {
+      animation: extend-chapter-rule linear both;
+      animation-timeline: --chapter-title;
+      animation-range: entry 0% entry 100%;
+    }
+    .guide .chap :is(h3, p, details), .guide .service-index > div {
+      animation: align-chapter-copy linear both;
+      animation-timeline: view(block 0% 7%);
+      animation-range: entry 0% entry 100%;
+    }
+    .guide .chap :is(details, .service-index > div):focus-within {
+      animation: none;
+    }
+  }
+}
+@keyframes chapter-title {
+  from { translate: -.6em 0; opacity: .6; }
+  to { translate: 0 0; opacity: 1; }
+}
+@keyframes extend-chapter-rule { from { scale: 0 1; } to { scale: 1 1; } }
+@keyframes align-chapter-copy {
+  from { translate: 0 .7rem; opacity: .7; }
+  to { translate: 0 0; opacity: 1; }
+}
