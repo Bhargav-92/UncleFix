@@ -148,7 +148,7 @@ function render() {
   $("customerAction").hidden = work
   for (const link of document.querySelectorAll("[data-repair]")) link.hidden = work
   $("workerAction").href = work ? "#worker" : "#apply"
-  $("workerAction").textContent = work ? "Open worker desk" : state.application ? "View my worker request" : "Request to work with UncleFix"
+  $("workerAction").textContent = work ? "Open worker desk" : state.application ? "View my worker request" : "Apply to find work"
   $("workerEntry").hidden = work
   const registering = route === "signup"
   const heading = registering ? "Create an account" : "Sign in"
@@ -398,9 +398,10 @@ $("logoutNav").addEventListener("click",async event => {
 document.querySelectorAll("[data-repair]").forEach(link => link.addEventListener("click", event => {
   sessionStorage.removeItem("applyIntent")
   event.preventDefault()
-  if (role() === "customer") return newJob("")
-  pendingCategory = ""
-  sessionStorage.setItem("pendingCategory", "")
+  const category = link.dataset.category || ""
+  if (role() === "customer") return newJob(category)
+  pendingCategory = category
+  sessionStorage.setItem("pendingCategory", category)
   location.hash = "login"
 }))
 window.addEventListener("hashchange", () => {

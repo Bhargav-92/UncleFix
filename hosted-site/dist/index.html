@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#faf9f5"><meta name="description" content="Post a home repair, compare local worker quotes and manage your booking with UncleFix."><title>UncleFix | Local home services</title><link rel="stylesheet" href="style.css"><script defer src="app.js"></script><script defer src="gsap.min.js"></script><script defer src="ScrollTrigger.min.js"></script><script defer src="motion.js"></script></head>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#faf9f5"><meta name="description" content="Post a home repair, compare local worker quotes and manage your booking with UncleFix."><title>UncleFix | Local home services</title><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="repair-guide.css"><script type="module" src="guide-scroll.js"></script><script defer src="app.js"></script><script defer src="gsap.min.js"></script><script defer src="ScrollTrigger.min.js"></script><script defer src="motion.js"></script></head>
 <body><header><div class="bar"><a href="#overview" class="brand" aria-label="UncleFix home"><span class="brandmark" data-icon="tool"></span>UncleFix<span class="branddot">.</span></a><nav aria-label="Main navigation"><a id="overviewNav" href="#overview">Home</a><a href="#about">About</a><a href="#services">Services</a><a id="customerNav" href="#jobs" hidden>My jobs</a><a id="workerNav" href="#worker" hidden>Worker desk</a><a id="loginNav" href="#login">Sign in</a><a id="logoutNav" href="#logout" hidden>Log out</a></nav><button class="city" id="city" hidden><span data-icon="pin"></span><span id="place">Mumbai</span><span data-icon="down"></span></button></div></header>
 <main><p id="loadError" role="alert" hidden>Your account could not be loaded. <button id="retry" class="secondary">Try again</button></p>
 <section id="account" class="entry" aria-labelledby="entryTitle" hidden>
@@ -21,55 +21,79 @@
     <div class="cover-image"><img class="drill-portrait" src="hero.jpg" alt="A smiling tradesperson holding a cordless drill against an orange architectural drawing" fetchpriority="high"><div class="reveal-slats" aria-hidden="true"><i></i><i></i><i></i><i></i></div></div>
     <div class="cover-rule" aria-hidden="true"></div>
   </section>
-  <section id="about" class="chap pathways">
-    <div><h2>About UncleFix</h2></div>
-    <div>
-      <h3>For the person with a repair</h3>
-      <p>You might know that the cupboard door sticks without knowing which hinge needs replacing. Describe what you notice so a local worker can decide whether the job fits their skills.</p>
-      <h3>For the person with the tools</h3>
-      <p>Workers can read requests in their city and choose the jobs they want to quote on. Customers review the offers and decide who to book.</p>
+<div class="neighbour-guide" data-hosted-guide>
+  <section id="about" class="ng-about">
+    <div class="ng-inner ng-about-grid">
+      <div class="ng-intro">
+        <p class="ng-label">About UncleFix</p>
+        <h2 data-entry>A little help,<br><em>close to home.</em></h2>
+        <p class="ng-lede">Tell someone nearby about the job you’ve been putting off. Or, if you’re the one with the tools, find neighbours who could use your skills.</p>
+        <div class="ng-actions"><a class="ng-button" href="#services">I need a repair</a><a class="ng-link" href="#workers">I want local work</a></div>
+      </div>
+      <div class="ng-print" data-entry="photo"><div class="ng-photo"><img src="cabinet-repair.webp" width="1296" height="864" loading="lazy" decoding="async" alt="A carpenter tightening the hinge on a kitchen cupboard"></div></div>
     </div>
   </section>
-  <section id="services" class="chap services-chapter">
-    <div><h2>Find your trade.</h2><p class="intro">From the kitchen sink to the ceiling fan, find the right trade for the job.</p></div>
-    <dl class="service-index">
-      <div><dt><span data-icon="Plumbing" aria-hidden="true"></span>Plumbing</dt><dd>Leaking taps, blocked drains and bathroom fittings.</dd></div>
-      <div><dt><span data-icon="Electrical" aria-hidden="true"></span>Electrical</dt><dd>Faulty switches, light fittings and ceiling fans.</dd></div>
-      <div><dt><span data-icon="Carpentry" aria-hidden="true"></span>Carpentry</dt><dd>Sticking doors, loose hinges and furniture repairs.</dd></div>
-      <div><dt><span data-icon="Cleaning" aria-hidden="true"></span>Cleaning</dt><dd>Kitchen, bathroom and general household cleaning.</dd></div>
-      <div><dt><span data-icon="Other" aria-hidden="true"></span>Other repairs</dt><dd>Describe the task if it falls outside these trades.</dd></div>
-    </dl>
-  </section>
-  <section id="customers" class="chap pathways">
-    <div><p class="section-label">How UncleFix works</p><h2>Your repair, step by step.</h2></div>
-    <div><h3>Describe the problem</h3><p>Say what needs attention and where you’ve noticed it. A detail like “the kitchen tap drips even when it’s turned off” helps workers decide whether the job fits their skills.</p>
-    <h3>Compare quotes and choose</h3><p>Local workers can respond with a price. Review the offers, choose a worker and follow the booking once they confirm.</p>
-    <h3>Follow the work</h3><p>See when your worker confirms the booking and marks the job complete. After recording a demo payment, you can rate the work and leave a review.</p>
-    <a data-repair id="customerAction" href="#login">Post a repair request</a></div>
-  </section>
-  <section id="workers" class="chap pathways workers-chapter">
-    <div><p class="section-label">For workers</p><h2>Put your trade to work locally.</h2></div>
-    <div><h3>Bring your skills to UncleFix</h3><p>Tell us your trade and the city you serve. We review your request and, if approved, give your existing account worker access.</p>
-    <h3>Quote on the jobs that fit</h3><p>Read local repair requests, send a price, and manage the bookings customers choose you for. Use the same email each time you sign in.</p>
-    <a id="workerAction" href="#apply">Request to work with UncleFix</a></div>
-  </section>
-  <section class="chap pathways">
-    <div><h2>Getting ready for a visit.</h2></div>
-    <div>
-      <h3>Agree on what the quote covers</h3>
-      <p>If a part needs replacing, check who will supply it. For a cleaning job, agree on the rooms and surfaces you want included.</p>
-      <h3>Make the work area accessible</h3>
-      <p>For a sink repair, empty the cupboard underneath. For a sticking door, clear enough floor space for the worker to open it fully and see where it catches.</p>
+  <section id="services" class="ng-services">
+    <div class="ng-inner">
+      <p class="ng-label">Home services</p>
+      <div class="ng-section-head"><h2 data-entry>What needs <em>fixing?</em></h2><p>Choose the trade that best fits your job.</p></div>
+      <ul class="ng-trades">
+        <li class="ng-trade ng-trade-plumbing" data-entry="card">
+          <span class="ng-glyph" data-icon="Plumbing" aria-hidden="true"></span>
+          <div><h3>Plumbing</h3><p>A dripping tap, a slow drain or a new bathroom fitting.</p></div>
+          <a data-repair data-category="Plumbing" href="#login" class="ng-card-action" aria-label="Request plumbing">Request service</a>
+        </li>
+        <li class="ng-trade ng-trade-electrical" data-entry="card">
+          <span class="ng-glyph" data-icon="Electrical" aria-hidden="true"></span>
+          <div><h3>Electrical</h3><p>A flickering light or a fan that won’t start.</p></div>
+          <a data-repair data-category="Electrical" href="#login" class="ng-card-action" aria-label="Request electrical">Request service</a>
+        </li>
+        <li class="ng-trade ng-trade-carpentry" data-entry="card">
+          <span class="ng-glyph" data-icon="Carpentry" aria-hidden="true"></span>
+          <div><h3>Carpentry</h3><p>A door that sticks or a loose cupboard hinge.</p></div>
+          <a data-repair data-category="Carpentry" href="#login" class="ng-card-action" aria-label="Request carpentry">Request service</a>
+        </li>
+        <li class="ng-trade ng-trade-cleaning" data-entry="card">
+          <span class="ng-glyph" data-icon="Cleaning" aria-hidden="true"></span>
+          <div><h3>Cleaning</h3><p>A deep clean for the rooms that need it.</p></div>
+          <a data-repair data-category="Cleaning" href="#login" class="ng-card-action" aria-label="Request cleaning">Request service</a>
+        </li>
+        <li class="ng-trade ng-trade-other" data-entry="card">
+          <span class="ng-glyph" data-icon="Other" aria-hidden="true"></span>
+          <div><h3>Other repairs</h3><p>Something else? Describe it in your own words.</p></div>
+          <a data-repair data-category="Other" href="#login" class="ng-card-action" aria-label="Request other repairs">Request service</a>
+        </li>
+      </ul>
     </div>
   </section>
-  <section id="repair-guide" class="chap repair-guide">
-    <div><p class="section-label">Repair guide</p><h2>Before you book.</h2></div>
-    <div>
-      <details open><summary>What should I put in my request?</summary><p>Name the item, the room and the problem you can see. For example, “The hinge on the lower kitchen cabinet is loose and the door catches on the frame.” Mention how many items need attention.</p></details>
-      <details><summary>Which service should I choose?</summary><p>Choose the trade that fits the work. A leaking sink belongs under plumbing, while a loose cabinet door belongs under carpentry. Choose Other repairs if you are unsure.</p></details>
-      <details><summary>How do I compare quotes?</summary><p>Read each offer alongside your original request. For a tap replacement, check whether the price covers the new tap as well as the work to fit it. Clarify anything missing before choosing a worker.</p></details>
+  <section id="customers" class="ng-how">
+    <div class="ng-inner">
+      <p class="ng-label">How booking works</p>
+      <div class="ng-section-head"><h2 data-entry>From a drip<br>to <em>a fix.</em></h2><a data-repair id="customerAction" href="#login" class="ng-button">Post a repair</a></div>
+      <ol class="ng-steps"><li data-entry="card"><span class="ng-step-number" aria-hidden="true">01</span><h3>Describe the job</h3><p>Say what’s wrong and where. “The kitchen tap keeps dripping” is enough to get started.</p></li>
+        <li data-entry="card"><span class="ng-step-number" aria-hidden="true">02</span><h3>Compare quotes</h3><p>Local tradespeople can send a price. Check what each quote covers and choose who you’d like to book.</p></li>
+        <li data-entry="card"><span class="ng-step-number" aria-hidden="true">03</span><h3>Follow the booking</h3><p>See when your worker confirms the visit and when they mark the work complete.</p></li></ol>
     </div>
   </section>
+  <section id="workers" class="ng-workers">
+    <div class="ng-worker-image ng-photo"><img src="workshop-carpenter.webp" width="1296" height="864" loading="lazy" decoding="async" alt="A carpenter holding a red cordless drill at his workbench"></div>
+    <div class="ng-worker-copy">
+      <p class="ng-label">For tradespeople</p>
+      <h2 data-entry>Good with<br><em>your hands?</em></h2>
+      <p class="ng-lede">Put those skills to work in your city. Tell us your trade and where you work. Once approved, you can browse requests and quote on the jobs that suit you.</p>
+      <a id="workerAction" href="#apply" class="ng-button">Apply to find work</a>
+    </div>
+  </section>
+  <section id="repair-guide" class="ng-faq">
+    <div class="ng-inner ng-faq-grid">
+      <div><p class="ng-label">Before you book</p><h2 data-entry>Good to <em>know.</em></h2></div>
+      <div class="ng-questions"><details open><summary>What if I don’t know which trade I need?</summary><p>Choose Other repairs. Name the item and describe what you see or hear. The workers reading your request can decide if it fits their skills.</p></details>
+        <details><summary>Do I need to buy parts before the visit?</summary><p>Ask your worker first. Agree on who will supply the parts and whether their cost is included in the quote.</p></details>
+        <details><summary>How should I get ready for the visit?</summary><p>Clear space around the repair. For a sink, empty the cupboard underneath. For a door, leave enough room for it to open fully.</p></details>
+        <details><summary>How do I start finding work?</summary><p>Head to the <a href="#workers">tradespeople section</a> to get started. Once you have worker access, you can browse requests in your city and quote on the jobs you want.</p></details></div>
+    </div>
+  </section>
+</div>
 </article></div>
 <section id="application" class="request-panel" hidden><h1>Work with UncleFix</h1><div id="applicationBody"></div></section>
 <section id="review" class="request-panel" hidden><h2>Worker requests</h2><div id="reviewList"></div></section>

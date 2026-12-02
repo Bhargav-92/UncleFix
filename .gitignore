@@ -4,6 +4,7 @@ node_modules/
 
 # Production builds
 dist/
+!hosted-site/dist/
 build/
 .next/
 out/

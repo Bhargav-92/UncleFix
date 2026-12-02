@@ -35,14 +35,6 @@
           scale: wide ? 1.12 : 1.035, transformOrigin: '50% 35%'
         }, 'workbench')
 
-      for (const row of home.querySelectorAll('.service-index > div')) {
-        gsap.timeline({
-          defaults: { ease: 'none' },
-          scrollTrigger: { trigger: row, start: 'top 96%', end: 'center 78%', scrub: true }
-        }).addLabel('align')
-          .from(row.querySelector('dt'), { x: wide ? 20 : 10 }, 'align')
-          .from(row.querySelector('[data-icon]'), { rotation: -14, scale: 0.85 }, 'align')
-      }
     }, home)
   }
 
