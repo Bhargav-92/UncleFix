@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react"
+import { services } from "@/constants/services"
 import { CustomerSummary } from "@/features/jobs/components/customer-summary"
 import { Dialog } from "@/components/dialog"
 import type { WorkspaceActions } from "@/features/workspace"
@@ -11,11 +12,18 @@ export function Dashboard({ api }: { api: WorkspaceActions }) {
   const { account, jobs = [] } = api.state,
     worker = account?.role === "worker"
   const [panel, setPanel] = useState<Panel | null>(() => {
-    const category = sessionStorage.getItem("pendingCategory")
+    const repair = new URLSearchParams(location.search).get("repair")
+    const category = repair === "" || (repair && services.includes(repair))
+      ? repair : sessionStorage.getItem("pendingCategory")
     return !worker && category !== null ? { kind: "new", category } : null
   })
   useEffect(() => {
     sessionStorage.removeItem("pendingCategory")
+    const url = new URL(location.href)
+    if (url.searchParams.has("repair")) {
+      url.searchParams.delete("repair")
+      history.replaceState(history.state, "", url)
+    }
   }, [])
   const active =
     panel?.kind === "job" ? jobs.find((j) => j.id === panel.id) : undefined

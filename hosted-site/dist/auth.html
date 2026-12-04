@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex"><title>Sign in | UncleFix</title>
+<link rel="stylesheet" href="/style.css"><link rel="stylesheet" href="/workspace.css">
+<script defer src="/icons.js"></script><script defer src="/auth.js"></script></head>
+<body><header><div class="bar"><a href="/" class="brand" aria-label="UncleFix home"><span class="brandmark" data-icon="tool"></span>UncleFix<span class="branddot">.</span></a></div></header><main><section id="account" class="entry" aria-labelledby="entryTitle">
+<div class="entry-form"><h1 id="entryTitle">Sign in</h1><p id="entryHint">Manage your home repairs.</p>
+<form id="accountSetup" method="post">
+<label id="profileName" hidden>Display name<input name="name" maxlength="70" autocomplete="name"></label>
+<label>Email address<input name="email" type="email" maxlength="254" autocomplete="username" required></label>
+<label>Password<input name="password" type="password" maxlength="256" autocomplete="current-password" required></label>
+<small id="passwordHint" hidden>Use at least 12 characters.</small><span id="authError" role="alert"></span>
+<button id="continue" class="primary">Sign in</button></form>
+<p><a id="authSwitch" href="/signup">Create an account</a></p></div>
+<div class="heroart" aria-hidden="true"></div></section><noscript>Enable JavaScript to sign in.</noscript></main></body></html>

@@ -74,15 +74,20 @@ async function authenticate(db, request, d, now, access) {
   await db.batch([db.prepare('DELETE FROM sessions WHERE expires<=?').bind(now),db.prepare('INSERT INTO sessions VALUES(?,?,?)').bind(await digest(token),account.id,now+lifetime)])
   return setCookie(json({authenticated:true,...await dashboard(db,account,access)}),token,lifetime)
 }
+async function readSession(request, db, now = Math.floor(Date.now()/1000)) {
+  const token = (request.headers.get('cookie') || '').match(/(?:^|;\s*)__Host-unclefix=([a-f0-9]{64})(?:;|$)/)?.[1]
+  const sessionKey = token && await digest(token)
+  const account = sessionKey && await db.prepare('SELECT a.* FROM accounts a JOIN sessions s ON s.account=a.id WHERE s.digest=? AND s.expires>?').bind(sessionKey,now).first()
+  return {account, sessionKey}
+}
+
 export async function api(request, env) {
   try {
     const db = env.DB
     const email = request.headers.get('oai-authenticated-user-email')?.trim().toLowerCase()
     const access = {email, owner:!!email && email === env.UNCLEFIX_OWNER_EMAIL?.trim().toLowerCase()}
-    const token = (request.headers.get('cookie') || '').match(/(?:^|;\s*)__Host-unclefix=([a-f0-9]{64})(?:;|$)/)?.[1]
     const now = Math.floor(Date.now()/1000)
-    const sessionKey = token && await digest(token)
-    const account = sessionKey && await db.prepare('SELECT a.* FROM accounts a JOIN sessions s ON s.account=a.id WHERE s.digest=? AND s.expires>?').bind(sessionKey,now).first()
+    const {account, sessionKey} = await readSession(request,db,now)
     if (request.method === 'GET') return json(account ? {authenticated:true,...await dashboard(db,account,access)} : {authenticated:false})
     if (request.method !== 'POST') fail('Method unavailable.',405)
     if (request.headers.get('origin') !== new URL(request.url).origin || !request.headers.get('content-type')?.startsWith('application/json')) fail('Request denied.',403)
@@ -152,4 +157,48 @@ export async function api(request, env) {
   } catch (error) {
     return error instanceof Response ? error : json({error:'Could not load your workspace. Please try again.'},500)
   }
+}
+
+const appRoutes = new Set(['/client','/worker','/apply','/login','/signup'])
+const pageHeaders = {'Cache-Control':'private, no-store', 'Vary':'Cookie'}
+function redirectPage(path) {
+  return new Response(null, {status:302, headers:{...pageHeaders, Location:path}})
+}
+async function serveSite(request,env) {
+  const url = new URL(request.url)
+  const path = url.pathname.replace(/\/$/, '') || '/'
+  if (path === '/api/workspace') return api(request, env)
+  if (request.method !== 'GET' && request.method !== 'HEAD') return new Response(null, {status:405})
+  if (path === '/worker/login' || path === '/worker/signup')
+    return redirectPage(path === '/worker/login' ? '/login' + url.search : '/signup?join=worker')
+  let file = path
+  if (path === '/' || path === '/index.html') {
+    if (url.searchParams.has('join')) return redirectPage(url.searchParams.get('join') === 'worker' ? '/apply' : '/login')
+    file = '/index.html'
+  } else if (appRoutes.has(path) || path === '/api/session') {
+    if (path !== url.pathname) return redirectPage(path + url.search)
+    const {account} = await readSession(request,env.DB)
+    if (path === '/api/session') return json({role:account?.role ?? null})
+    const apply = path === '/apply' || url.searchParams.get('join') === 'worker'
+    const category = url.searchParams.get('repair')
+    const intent = apply ? '?join=worker' : category === '' || categories.includes(category) ? '?repair=' + encodeURIComponent(category) : ''
+    if (!account) {
+      if (path === '/apply') return redirectPage('/login' + intent)
+      // The React shell checks the tab's demo session before rendering a workspace.
+      // Live workspace data still requires an authenticated API session.
+      file = '/webapp/index.html'
+    } else {
+      const target = account.role === 'worker' ? '/worker' : apply ? '/apply' : '/client'
+      if (path !== target) return redirectPage(target + (target === '/client' ? intent : ''))
+      file = '/workspace.html'
+    }
+  } else if (path === '/workspace.html' || path === '/auth.html') {
+    return redirectPage(path === '/workspace.html' ? '/client' : '/login')
+  }
+  const asset = assets[file]
+  if (!Array.isArray(asset)) return new Response('Page unavailable',{status:404})
+  const [type,content] = asset
+  const headers = {'Content-Type':type,'X-Content-Type-Options':'nosniff'}
+  if (file.endsWith('.html')) Object.assign(headers,pageHeaders)
+  return new Response(request.method === 'HEAD' ? null : Uint8Array.from(atob(content), c => c.charCodeAt(0)), {headers})
 }

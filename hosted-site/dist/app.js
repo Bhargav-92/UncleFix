@@ -1,21 +1,3 @@
-const $ = (id) => document.getElementById(id)
-const paths = {
-  tool: "M14.8 6.2a5 5 0 0 0-6.4 6.4l-5.3 5.3a2.1 2.1 0 0 0 3 3l5.3-5.3a5 5 0 0 0 6.4-6.4l-3 3-3-3z",
-  pin: "M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 1 1 16 0z M15 10a3 3 0 1 1-6 0 3 3 0 0 1 6 0z",
-  down: "m6 9 6 6 6-6",
-  next: "m9 5 7 7-7 7",
-  plus: "M12 5v14M5 12h14",
-  Plumbing:
-    "M3 11h11v3h5v-3a5 5 0 0 0-5-5h-2V3m-5 0h9M3 8v6M17 17s-3 3-1 4c3 2 5-1 1-4z",
-  Electrical: "m13 2-9 12h7l-1 8 10-13h-8z",
-  Carpentry: "m3 16 12-12 6 6L9 22z M7 15l2 2m1-5 2 2m1-5 2 2",
-  Cleaning: "m12 10 5-8 3 2-5 8 M9 9l7 4-2 7c-4 1-9-1-12-4z M6 17l4-4m0 6 3-5",
-  Other: "M3 10h18v10H3z M8 10V6h8v4 M3 14h18m-11-1v3h4v-3",
-}
-const icon = (key) =>
-  '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="' +
-  paths[key] +
-  '"/></svg>'
 const cats = ["Plumbing", "Electrical", "Carpentry", "Cleaning", "Other"]
 const tile = (c) =>
   '<span class="tile ' + c.toLowerCase() + '">' + icon(c) + "</span>"
@@ -30,9 +12,7 @@ const esc = (s) =>
 const money = (n) =>
   "₹" + Number(n).toLocaleString("en-IN", { maximumFractionDigits: 2 })
 let state = {authenticated:false, account:null, city:"Mumbai", jobs:[]}
-let ready = false
-let route, active, noticeTimer
-let pendingCategory = sessionStorage.getItem("pendingCategory")
+let active, noticeTimer
 const role = () => state.account?.role
 async function refresh(action, fields = {}) {
   const response = await fetch("/api/workspace", action ? {
@@ -40,10 +20,18 @@ async function refresh(action, fields = {}) {
     body:JSON.stringify({...fields, action})
   } : {cache:"no-store"})
   const result = await response.json()
+  if (response.status === 401 || (response.ok && !result.account)) {
+    location.replace("/login" + (location.pathname === "/apply" ? "?join=worker" : ""))
+    return false
+  }
+  if ((result.account?.role === "worker") !== (location.pathname === "/worker") && response.ok) {
+    location.replace(result.account.role === "worker" ? "/worker" : "/client")
+    return false
+  }
   if (!response.ok) throw new Error(result.error || "Please try again.")
   state = {city:"Mumbai", jobs:[], ...result, worker:result.account?.id}
-  ready = true
   render()
+  return true
 }
 function toast(s) {
   $("notice").textContent = s
@@ -99,7 +87,7 @@ function renderApplication() {
   }
   const email = esc(state.account.email)
   if (!state.emailVerified) {
-    body.innerHTML = '<p>Verify ' + email + ' with ChatGPT to link this request to your email.</p><a class="primary" target="_top" href="/signin-with-chatgpt?return_to=%2F%3Fjoin%3Dworker">Verify email</a>'
+    body.innerHTML = '<p>Verify ' + email + ' with ChatGPT to link this request to your email.</p><a class="primary" target="_top" href="/signin-with-chatgpt?return_to=%2Fapply">Verify email</a>'
     return
   }
   body.innerHTML = '<p>Apply as ' + email + '. The UncleFix owner will review your request.</p><form id="workerRequest"><label>Your trade<input name="trade" maxlength="100" required placeholder="e.g. Plumbing"></label><label>City you serve<input name="city" maxlength="60" required autocomplete="address-level2"></label>' + submit("Send worker request") + '</form>'
@@ -112,67 +100,40 @@ function renderReviews() {
 async function reviewAction(action,data,button) {
   button.disabled = true
   try {
-    await refresh(action,data)
+    if (!await refresh(action,data)) return
     toast(action === "apply" ? "Request submitted" : "Decision saved")
   } catch (error) {toast(error.message)}
   finally {button.disabled = false}
 }
 function render() {
-  route = location.hash.slice(1) || "overview"
-  if (route === "apply" && ready && !role()) sessionStorage.setItem("applyIntent","1")
-  if (route === "apply" && role()) sessionStorage.removeItem("applyIntent")
-  const reading = ["overview","about","services","customers","workers","repair-guide"].includes(route)
   const work = role() === "worker"
-  const applying = route === "apply" && !!role() && !work
-  if (!reading && !applying) {
-    if (role()) route = work ? "worker" : "jobs"
-    else route = route.endsWith("signup") ? "signup" : "login"
-  }
-  const login = route === "login" || route === "signup"
+  const applying = location.pathname === "/apply"
+  $("loading").hidden = true
+  $("desk").hidden = false
+  $("workspaceName").textContent = work ? "Worker workspace" : "Client workspace"
+  $("accountName").textContent = state.account.name
+  $("deskNav").href = work ? "/worker" : "/client"
+  $("deskNav").textContent = work ? "My work" : "My repairs"
+  $("applyNav").hidden = work
+  const current = applying ? $("applyNav") : $("deskNav")
+  current.setAttribute("aria-current", "page")
+  $("place").textContent = state.city
   $("application").hidden = !applying
   if (applying) renderApplication()
-  $("review").hidden = !state.requests || reading || applying
+  $("review").hidden = !state.requests || applying
   if (!$("review").hidden) renderReviews()
-  $("account").hidden = !login
-  $("home").hidden = !reading
-  $("board").hidden = reading || applying || !role() || login
-  $("city").hidden = reading || !role()
-  $("extra").hidden = route !== "jobs"
-  $("place").textContent = state.city
-  $("customerNav").hidden = role() !== "customer"
-  $("workerNav").hidden = !work
-  
-  $("loginNav").hidden = !!role()
-  $("logoutNav").hidden = !state.authenticated
-  $("accountSetup").hidden = !ready
-  $("customerAction").hidden = work
-  for (const link of document.querySelectorAll("[data-repair]")) link.hidden = work
-  $("workerAction").href = work ? "#worker" : "#apply"
-  $("workerAction").textContent = work ? "Open worker desk" : state.application ? "View my worker request" : "Apply to find work"
-  $("workerEntry").hidden = work
-  const registering = route === "signup"
-  const heading = registering ? "Create an account" : "Sign in"
-  $("entryTitle").textContent = heading
-  $("entryHint").textContent = sessionStorage.getItem("applyIntent") ? "Use your UncleFix account to request worker access." : "Access your UncleFix account with your email."
-  $("profileName").hidden = !registering
-  $("profileName").querySelector("input").required = registering
-  const password = $("accountSetup").elements.password
-  password.minLength = registering ? 12 : 1
-  password.autocomplete = registering ? "new-password" : "current-password"
-  $("passwordHint").hidden = !registering
-  $("authSwitch").href = "#" + (registering ? "login" : "signup")
-  $("authSwitch").textContent = registering ? "Already have an account? Sign in" : "Create an account"
-  $("continue").textContent = registering ? "Create account" : "Sign in"
-  if (login) document.title = heading + " | UncleFix"
-  else document.title = (reading ? "Local home services" : work ? "Worker desk" : route === "jobs" ? "My jobs" : "Local home services") + " | UncleFix"
-  document.querySelectorAll("nav a").forEach((a) => {
-    if (a.hash === "#" + route) a.setAttribute("aria-current", "page")
-    else a.removeAttribute("aria-current")
-  })
-  $("boardtitle").textContent = work ? "Worker desk" : "My jobs"
-  $("boardhint").textContent = work
-    ? "Browse jobs in " + state.city + " and manage your earnings."
-    : "Follow applications and manage your repairs."
+  $("board").hidden = applying
+  $("extra").hidden = work
+  $("summary").hidden = work
+  if (!work) {
+    $("progressCount").textContent = state.jobs.filter(j => ["Open","Selected","Booked"].includes(j.stage)).length
+    $("quoteCount").textContent = state.jobs.filter(j => j.stage === "Open").reduce((sum,j) => sum + j.offers.length,0)
+    $("paymentCount").textContent = state.jobs.filter(j => j.stage === "Completed").length
+  }
+  $("boardtitle").textContent = work ? "My work" : "My repairs"
+  $("boardhint").textContent = work ? "Browse jobs in " + state.city + " and manage your earnings." : "Track your repairs, compare quotes and manage bookings."
+  $("listTitle").textContent = work ? "Local jobs and bookings" : "Repair requests"
+  document.title = (applying ? "Worker access" : $("boardtitle").textContent) + " | UncleFix"
   $("wallet").innerHTML = work
     ? '<div class="wallet flex"><div>Demo earnings available<br><strong>' + money(balance()) + '</strong></div><button class="secondary" data-act="withdraw" ' + (balance() <= 0 ? "disabled" : "") + '>Withdraw demo funds</button></div>' : ""
   const jobs = state.jobs
@@ -213,7 +174,7 @@ function detail(id) {
   active = id
   const j = state.jobs.find((x) => x.id === id)
   if (!j) return
-  const work = route === "worker",
+  const work = role() === "worker",
     own = j.chosen === state.worker
   let h =
     '<p class="meta">' +
@@ -277,7 +238,7 @@ function detail(id) {
           "</p>"
       else if (!work)
         h +=
-          '<form id="review" class="panel"><label>Rate the work<select name="stars">' +
+          '<form id="jobReview" class="panel"><label>Rate the work<select name="stars">' +
           options([5, 4, 3, 2, 1], 5) +
           '</select></label><label>Your review<textarea name="text" required maxlength="500"></textarea></label>' +
           submit("Save review") +
@@ -311,16 +272,7 @@ document.addEventListener("click", (e) => {
         submit("Update city") +
         "</form>"
     )
-  if (b.dataset.new !== undefined || b.id === "extra")
-    {
-      if (!role()) {
-        pendingCategory = b.dataset.new || ""
-        sessionStorage.setItem("pendingCategory",pendingCategory)
-        location.hash = "login"
-        return
-      }
-      return newJob(b.dataset.new)
-    }
+  if (b.id === "extra") return newJob("")
   if (b.dataset.job) return detail(b.dataset.job)
   const a = b.dataset.act
   if (!a) return
@@ -330,31 +282,14 @@ document.addEventListener("click", (e) => {
 async function commit(action, data, button) {
   if (button) button.disabled = true
   try {
-    await refresh(action,data)
-    if (["join","newjob","cityform","claim"].includes(action)) {
+    if (!await refresh(action,data)) return
+    if (["newjob","cityform","claim"].includes(action)) {
       $("modal").close()
-      if (action === "newjob") {location.hash = "jobs"; toast("Job posted")}
-      if (action === "join") enterWorkspace()
+      if (action === "newjob") {toast("Job posted")}
       if (action === "claim") toast("Demo withdrawal recorded")
     } else detail(active)
   } catch (error) {toast(error.message)}
   finally {if (button) button.disabled = false}
-}
-function enterWorkspace() {
-  if (sessionStorage.getItem("applyIntent")) {
-    sessionStorage.removeItem("applyIntent")
-    sessionStorage.removeItem("pendingCategory")
-    pendingCategory = null
-    location.hash = role() === "worker" ? "worker" : "apply"
-    return
-  }
-  location.hash = role() === "worker" ? "worker" : "jobs"
-  sessionStorage.removeItem("pendingCategory")
-  if (role() === "customer" && pendingCategory !== null) {
-    const category = pendingCategory
-    setTimeout(() => newJob(category), 0)
-  }
-  pendingCategory = null
 }
 document.addEventListener("submit", e => {
   e.preventDefault()
@@ -364,69 +299,33 @@ document.addEventListener("submit", e => {
     reviewAction("apply",data,e.submitter)
     return
   }
-  if (form.id === "accountSetup") {
-    submitAccount(form,e.submitter)
-    return
-  }
-  commit(form.id,{...data,id:active},e.submitter)
+  commit(form.id === "jobReview" ? "review" : form.id,{...data,id:active},e.submitter)
 })
-async function submitAccount(form,button) {
-  const registering = route.endsWith("signup")
-  const fields = Object.fromEntries(new FormData(form))
+$("logoutNav").addEventListener("click", async () => {
+  const button = $("logoutNav")
   button.disabled = true
-  $("authError").textContent = ""
   try {
-    await refresh(registering ? "register" : "login",fields)
-    form.reset()
-    enterWorkspace()
-  } catch (error) {
-    $("authError").textContent = error.message
-  } finally {button.disabled = false}
-}
-$("logoutNav").addEventListener("click",async event => {
-  event.preventDefault()
-  try {
-    const entry = "login"
-    sessionStorage.removeItem("applyIntent")
-    await refresh("logout")
-    $("modal").close()
-    $("modalbody").replaceChildren()
-    active = null
-    location.hash = entry
-  } catch (error) {toast(error.message)}
+    const response = await fetch("/api/workspace", {method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({action:"logout"})})
+    if (!response.ok) throw new Error("Could not sign out. Try again.")
+    location.replace("/")
+  } catch (error) { toast(error.message); button.disabled = false }
 })
-document.querySelectorAll("[data-repair]").forEach(link => link.addEventListener("click", event => {
-  sessionStorage.removeItem("applyIntent")
-  event.preventDefault()
-  const category = link.dataset.category || ""
-  if (role() === "customer") return newJob(category)
-  pendingCategory = category
-  sessionStorage.setItem("pendingCategory", category)
-  location.hash = "login"
-}))
-window.addEventListener("hashchange", () => {
-  if ($("modal").open) $("modal").close()
-  $("authError").textContent = ""
-  $("accountSetup").elements.password.value = ""
-  render()
-  const section = document.getElementById(route)
-  if (section && section.closest(".guide")) section.scrollIntoView()
-  else window.scrollTo(0,0)
-})
-document
-  .querySelectorAll("[data-icon]")
-  .forEach((el) => (el.innerHTML = icon(el.dataset.icon)))
-const joinRole = new URLSearchParams(location.search).get("join")
-if (joinRole) history.replaceState(null,"",joinRole === "worker" ? "/#apply" : "/#login")
-render()
 async function start() {
   try {
-    await refresh()
+    if (!await refresh()) return
     $("loadError").hidden = true
-    if (role() && (/login|signup/.test(location.hash) || pendingCategory !== null)) enterWorkspace()
+    const url = new URL(location.href)
+    if (location.pathname === "/client" && url.searchParams.has("repair")) {
+      const category = url.searchParams.get("repair")
+      url.searchParams.delete("repair")
+      history.replaceState(null, "", url)
+      newJob(cats.includes(category) ? category : "")
+    }
   } catch {
+    $("loading").hidden = true
     $("loadError").hidden = false
   }
 }
 $("retry").onclick = start
+window.addEventListener("pageshow", event => { if (event.persisted) location.reload() })
 start()

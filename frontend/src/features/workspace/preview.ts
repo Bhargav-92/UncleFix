@@ -1,8 +1,6 @@
 import type { Job } from "@/features/jobs/types"
-import type { Account } from "@/features/auth/types"
-import type { Workspace } from "./api/workspace"
 const plumber = { worker: 12, name: "Ravi Patel", price: 650 }
-const jobs: Job[] = [
+export const sampleJobs: Job[] = [
   {
     id: "UF-104",
     city: "Mumbai",
@@ -51,31 +49,3 @@ const jobs: Job[] = [
     claimed: null,
   },
 ]
-export function previewWorkspace(role: Account["role"]): Workspace {
-  const account = {
-    id: role === "worker" ? 12 : 1,
-    name: role === "worker" ? "Ravi Patel" : "Asha Shah",
-    role,
-  }
-  const visible =
-    role === "admin"
-      ? jobs
-      : role === "customer"
-        ? jobs.slice(0, 3)
-        : jobs.filter(
-            (j) =>
-              j.city === "Mumbai" &&
-              (j.stage === "Open" || j.chosen === account.id)
-          )
-  return {
-    account,
-    city: "Mumbai",
-    jobs:
-      role === "worker"
-        ? visible.map((job) => ({
-            ...job,
-            offers: job.offers.filter((o) => o.worker === account.id),
-          }))
-        : visible,
-  }
-}

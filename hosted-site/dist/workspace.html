@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex"><title>My repairs | UncleFix</title>
+<link rel="stylesheet" href="/style.css"><link rel="stylesheet" href="/workspace.css">
+<script defer src="/icons.js"></script><script defer src="/app.js"></script></head>
+<body class="workspace"><header><div class="workspace-bar"><a href="/" class="brand" aria-label="UncleFix home"><span class="brandmark" data-icon="tool"></span>UncleFix<span class="branddot">.</span></a><span class="workspace-name" id="workspaceName">Workspace</span>
+<div class="workspace-account"><span id="accountName"></span><button class="secondary" id="logoutNav" type="button">Sign out</button></div></div></header>
+<main class="workspace-main"><p id="loadError" role="alert" hidden>Your workspace could not be loaded. <button id="retry" class="secondary">Try again</button></p>
+<p id="loading" role="status">Loading your workspace…</p>
+<div id="desk" hidden><div class="workspace-tools"><nav aria-label="Workspace"><a id="deskNav" href="/client">My repairs</a><a id="applyNav" href="/apply">Worker access</a></nav>
+<button class="city" id="city"><span data-icon="pin"></span><span id="place"></span><span data-icon="down"></span></button></div>
+<section id="application" class="request-panel" hidden><h1>Work with UncleFix</h1><div id="applicationBody"></div></section>
+<section id="board" hidden class="board"><div class="sectionhead"><div><h1 id="boardtitle">My repairs</h1><p id="boardhint"></p></div><button id="extra" class="primary">Post a repair</button></div>
+<dl class="workspace-metrics" id="summary" hidden><div><dt>Repairs in progress</dt><dd id="progressCount"></dd></div><div><dt>Quotes to compare</dt><dd id="quoteCount"></dd></div><div><dt>Awaiting payment</dt><dd id="paymentCount"></dd></div></dl>
+<div id="wallet"></div><h2 id="listTitle">Repair requests</h2><div id="rows"></div></section>
+<section id="review" class="request-panel" hidden><h2>Worker requests</h2><div id="reviewList"></div></section></div>
+<noscript>Enable JavaScript to manage your bookings.</noscript></main>
+<dialog id="modal" aria-labelledby="modaltitle"><div class="modalhead"><h2 id="modaltitle"></h2><button class="close" aria-label="Close dialog" data-close>×</button></div><div id="modalbody"></div></dialog><div id="notice" role="status"></div></body></html>
+

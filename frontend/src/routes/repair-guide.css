@@ -23,7 +23,7 @@
 .guide .neighbour-guide h2 {
   color: inherit;
   font: 580 clamp(3.2rem, 6.8vw, 7rem)/.98 "Outfit Guide", Arial, sans-serif;
-  letter-spacing: -.065em;
+  letter-spacing: normal;
   text-transform: none;
   max-width: none;
   overflow-wrap: normal;
@@ -31,12 +31,12 @@
 .neighbour-guide h2 em {
   font-family: Georgia, "Times New Roman", serif;
   font-weight: 400;
-  letter-spacing: -.065em;
+  letter-spacing: normal;
 }
 .neighbour-guide h3 {
   color: inherit;
   font: 600 clamp(1.35rem, 2.3vw, 2.25rem)/1.1 "Outfit Guide", Arial, sans-serif;
-  letter-spacing: -.042em;
+  letter-spacing: .005em;
 }
 .neighbour-guide p { font-size: 1.065rem; line-height: 1.55; }
 .neighbour-guide .ng-label {
@@ -81,7 +81,7 @@
   gap: clamp(.65rem, 1vw, 1.1rem); margin-top: clamp(1.75rem, 3.5vw, 3.5rem) !important;
 }
 .ng-trade {
-  color: #1d3028; background: #f7f4e6; position: relative; min-width: 0;
+  color: #1d3028; background: #f7f4e6; position: relative; isolation: isolate; min-width: 0;
   padding: clamp(1.1rem, 1.9vw, 1.85rem); display: grid; justify-items: start; align-content: start;
   gap: 1rem; border-radius: .25rem; overflow: hidden;
 }
@@ -101,8 +101,10 @@
 .guide .ng-card-action {
   color: #233c2d; padding: .45rem 0; border: 0; background: transparent;
   text-decoration: underline; text-underline-offset: .28rem;
+  /* The full-card hit area must stay positioned against the card on hover and press. */
+  filter: none; transform: none;
 }
-.ng-card-action::after { content: ""; position: absolute; inset: 0; }
+.ng-card-action::after { content: ""; position: absolute; inset: 0; z-index: 1; }
 .ng-trade:focus-within { outline: 3px solid white; outline-offset: 3px; }
 .ng-trade:has(.ng-card-action:hover) .ng-card-action { text-decoration-thickness: 2px; }
 .ng-how { background: #eaf0e6; }

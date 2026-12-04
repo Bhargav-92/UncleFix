@@ -2,6 +2,8 @@ import type { WorkspaceActions } from "@/features/workspace"
 import { Link } from "@tanstack/react-router"
 import { entries } from "@/config/navigation"
 import type { Account } from "../types"
+import { useState } from "react"
+import { demoAccountFor, demoAccounts } from "../demo-accounts"
 export function LoginForm({
   role,
   signup,
@@ -12,19 +14,26 @@ export function LoginForm({
   api: WorkspaceActions
 }) {
   const worker = role === "worker"
+  const [email, setEmail] = useState("")
+  const marketplaceLogin = !signup && role !== "admin"
+  const demo = marketplaceLogin && !!demoAccountFor(email)
   const title = signup
     ? "Create a " + role + " account"
-    : (worker ? "Worker" : role === "admin" ? "Admin" : "Customer") + " sign-in"
+    : role === "admin"
+      ? "Admin sign-in"
+      : "Sign in"
   return (
     <section className="entry">
       <div className="entry-form">
         <h1>{title}</h1>
         <p>
-          {worker
-            ? "Quote on local jobs and manage your bookings."
-            : role === "admin"
-              ? "Monitor bookings and job activity."
-              : "Post a repair and follow your bookings."}
+          {marketplaceLogin
+            ? "Sign in to your UncleFix workspace."
+            : worker
+              ? "Quote on local jobs and manage your bookings."
+              : role === "admin"
+                ? "Monitor bookings and job activity."
+                : "Post a repair and follow your bookings."}
         </p>
         <form
           onSubmit={async (e) => {
@@ -53,22 +62,32 @@ export function LoginForm({
               <input
                 name="email"
                 type="email"
+                value={email}
+                onChange={(event) => setEmail(event.target.value)}
                 maxLength={254}
                 autoComplete="username"
                 required
               />
             </label>
-            <label>
-              Password
-              <input
-                type="password"
-                name="password"
-                autoComplete={signup ? "new-password" : "current-password"}
-                minLength={signup ? 12 : 1}
-                maxLength={256}
-                required
-              />
-            </label>
+            {!demo && (
+              <label>
+                Password
+                <input
+                  type="password"
+                  name="password"
+                  autoComplete={signup ? "new-password" : "current-password"}
+                  minLength={signup ? 12 : 1}
+                  maxLength={256}
+                  required
+                />
+              </label>
+            )}
+            {marketplaceLogin && (
+              <small>
+                Try {demoAccounts.worker.email} or {demoAccounts.customer.email}{" "}
+                for a password-free demo.
+              </small>
+            )}
             {signup && <small>Use at least 12 characters.</small>}
             <button className="primary">
               {signup ? "Create account" : "Sign in"}
@@ -78,6 +97,7 @@ export function LoginForm({
         {role !== "admin" && (
           <p>
             <Link
+              search
               to={
                 signup ? entries[role] : worker ? "/worker/signup" : "/signup"
               }

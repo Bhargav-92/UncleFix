@@ -1,22 +1,12 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#faf9f5"><meta name="description" content="Post a home repair, compare local worker quotes and manage your booking with UncleFix."><title>UncleFix | Local home services</title><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="repair-guide.css"><script type="module" src="guide-scroll.js"></script><script defer src="app.js"></script><script defer src="gsap.min.js"></script><script defer src="ScrollTrigger.min.js"></script><script defer src="motion.js"></script></head>
-<body><header><div class="bar"><a href="#overview" class="brand" aria-label="UncleFix home"><span class="brandmark" data-icon="tool"></span>UncleFix<span class="branddot">.</span></a><nav aria-label="Main navigation"><a id="overviewNav" href="#overview">Home</a><a href="#about">About</a><a href="#services">Services</a><a id="customerNav" href="#jobs" hidden>My jobs</a><a id="workerNav" href="#worker" hidden>Worker desk</a><a id="loginNav" href="#login">Sign in</a><a id="logoutNav" href="#logout" hidden>Log out</a></nav><button class="city" id="city" hidden><span data-icon="pin"></span><span id="place">Mumbai</span><span data-icon="down"></span></button></div></header>
-<main><p id="loadError" role="alert" hidden>Your account could not be loaded. <button id="retry" class="secondary">Try again</button></p>
-<section id="account" class="entry" aria-labelledby="entryTitle" hidden>
-<div class="entry-form"><h1 id="entryTitle">Sign in</h1><p id="entryHint">Manage your home repairs.</p>
-<form id="accountSetup" method="post" hidden>
-<label id="profileName" hidden>Display name<input name="name" maxlength="70" autocomplete="name"></label>
-<label>Email address<input name="email" type="email" maxlength="254" autocomplete="username" required></label>
-<label>Password<input name="password" type="password" maxlength="256" autocomplete="current-password" required></label>
-<small id="passwordHint" hidden>Use at least 12 characters.</small><span id="authError" role="alert"></span>
-<button id="continue" class="primary">Sign in</button></form>
-<p><a id="authSwitch" href="#signup">Create an account</a></p></div>
-<div class="heroart" aria-hidden="true"></div></section><div id="home"><article class="guide">
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#faf9f5"><meta name="description" content="Post a home repair, compare local worker quotes and manage your booking with UncleFix."><title>UncleFix | Local home services</title><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="repair-guide.css"><script type="module" src="guide-scroll.js"></script><script defer src="icons.js"></script><script defer src="landing.js"></script><script defer src="gsap.min.js"></script><script defer src="ScrollTrigger.min.js"></script><script defer src="motion.js"></script></head>
+<body><header><div class="bar"><a href="/" class="brand" aria-label="UncleFix home"><span class="brandmark" data-icon="tool"></span>UncleFix<span class="branddot">.</span></a><nav aria-label="Main navigation"><a id="overviewNav" href="#overview">Home</a><a href="#about">About</a><a href="#services">Services</a><a id="loginNav" href="/login">Sign in</a></nav></div></header>
+<main><div id="home"><article class="guide">
   <section id="overview" class="cover">
     <div class="cover-copy">
       <h1 aria-label="Get it fixed."><span class="title-mask"><span>Get it</span></span> <span class="title-mask"><em>fixed.</em></span></h1>
       <p>A door that sticks. A tap that drips. Tell local tradespeople what needs fixing, compare their quotes and book the right hands for the job.</p>
-      <div class="cover-actions"><a class="primary" data-repair href="#login">Post a repair</a><a href="#services">Explore services</a></div>
+      <div class="cover-actions"><a class="primary" data-repair href="/client?repair=">Post a repair</a><a href="#services">Explore services</a></div>
     </div>
     <div class="cover-image"><img class="drill-portrait" src="hero.jpg" alt="A smiling tradesperson holding a cordless drill against an orange architectural drawing" fetchpriority="high"><div class="reveal-slats" aria-hidden="true"><i></i><i></i><i></i><i></i></div></div>
     <div class="cover-rule" aria-hidden="true"></div>
@@ -41,27 +31,27 @@
         <li class="ng-trade ng-trade-plumbing" data-entry="card">
           <span class="ng-glyph" data-icon="Plumbing" aria-hidden="true"></span>
           <div><h3>Plumbing</h3><p>A dripping tap, a slow drain or a new bathroom fitting.</p></div>
-          <a data-repair data-category="Plumbing" href="#login" class="ng-card-action" aria-label="Request plumbing">Request service</a>
+          <a data-repair data-category="Plumbing" href="/client?repair=Plumbing" class="ng-card-action" aria-label="Request plumbing">Request service</a>
         </li>
         <li class="ng-trade ng-trade-electrical" data-entry="card">
           <span class="ng-glyph" data-icon="Electrical" aria-hidden="true"></span>
           <div><h3>Electrical</h3><p>A flickering light or a fan that won’t start.</p></div>
-          <a data-repair data-category="Electrical" href="#login" class="ng-card-action" aria-label="Request electrical">Request service</a>
+          <a data-repair data-category="Electrical" href="/client?repair=Electrical" class="ng-card-action" aria-label="Request electrical">Request service</a>
         </li>
         <li class="ng-trade ng-trade-carpentry" data-entry="card">
           <span class="ng-glyph" data-icon="Carpentry" aria-hidden="true"></span>
           <div><h3>Carpentry</h3><p>A door that sticks or a loose cupboard hinge.</p></div>
-          <a data-repair data-category="Carpentry" href="#login" class="ng-card-action" aria-label="Request carpentry">Request service</a>
+          <a data-repair data-category="Carpentry" href="/client?repair=Carpentry" class="ng-card-action" aria-label="Request carpentry">Request service</a>
         </li>
         <li class="ng-trade ng-trade-cleaning" data-entry="card">
           <span class="ng-glyph" data-icon="Cleaning" aria-hidden="true"></span>
           <div><h3>Cleaning</h3><p>A deep clean for the rooms that need it.</p></div>
-          <a data-repair data-category="Cleaning" href="#login" class="ng-card-action" aria-label="Request cleaning">Request service</a>
+          <a data-repair data-category="Cleaning" href="/client?repair=Cleaning" class="ng-card-action" aria-label="Request cleaning">Request service</a>
         </li>
         <li class="ng-trade ng-trade-other" data-entry="card">
           <span class="ng-glyph" data-icon="Other" aria-hidden="true"></span>
           <div><h3>Other repairs</h3><p>Something else? Describe it in your own words.</p></div>
-          <a data-repair data-category="Other" href="#login" class="ng-card-action" aria-label="Request other repairs">Request service</a>
+          <a data-repair data-category="Other" href="/client?repair=Other" class="ng-card-action" aria-label="Request other repairs">Request service</a>
         </li>
       </ul>
     </div>
@@ -69,7 +59,7 @@
   <section id="customers" class="ng-how">
     <div class="ng-inner">
       <p class="ng-label">How booking works</p>
-      <div class="ng-section-head"><h2 data-entry>From a drip<br>to <em>a fix.</em></h2><a data-repair id="customerAction" href="#login" class="ng-button">Post a repair</a></div>
+      <div class="ng-section-head"><h2 data-entry>From a drip<br>to <em>a fix.</em></h2><a data-repair id="customerAction" href="/client?repair=" class="ng-button">Post a repair</a></div>
       <ol class="ng-steps"><li data-entry="card"><span class="ng-step-number" aria-hidden="true">01</span><h3>Describe the job</h3><p>Say what’s wrong and where. “The kitchen tap keeps dripping” is enough to get started.</p></li>
         <li data-entry="card"><span class="ng-step-number" aria-hidden="true">02</span><h3>Compare quotes</h3><p>Local tradespeople can send a price. Check what each quote covers and choose who you’d like to book.</p></li>
         <li data-entry="card"><span class="ng-step-number" aria-hidden="true">03</span><h3>Follow the booking</h3><p>See when your worker confirms the visit and when they mark the work complete.</p></li></ol>
@@ -81,7 +71,7 @@
       <p class="ng-label">For tradespeople</p>
       <h2 data-entry>Good with<br><em>your hands?</em></h2>
       <p class="ng-lede">Put those skills to work in your city. Tell us your trade and where you work. Once approved, you can browse requests and quote on the jobs that suit you.</p>
-      <a id="workerAction" href="#apply" class="ng-button">Apply to find work</a>
+      <a id="workerAction" href="/apply" class="ng-button">Apply to find work</a>
     </div>
   </section>
   <section id="repair-guide" class="ng-faq">
@@ -95,14 +85,10 @@
   </section>
 </div>
 </article></div>
-<section id="application" class="request-panel" hidden><h1>Work with UncleFix</h1><div id="applicationBody"></div></section>
-<section id="review" class="request-panel" hidden><h2>Worker requests</h2><div id="reviewList"></div></section>
-<section id="board" hidden class="board"><div class="sectionhead"><div><h2 id="boardtitle">My jobs</h2><p id="boardhint">Follow applications and manage your repairs.</p></div><button id="extra" class="secondary" hidden>Post a job</button></div><div id="wallet"></div><div id="rows"></div></section>
-<noscript>Enable JavaScript to sign in and manage bookings.</noscript></main>
+</main>
 <footer class="site-footer">
   <div><strong>UncleFix.</strong><p>Local home repairs, from the first quote to the finished job.</p><small>Demo payments</small></div>
   <nav aria-label="Repair resources"><h2>Repair resources</h2><a href="#about">About UncleFix</a><a href="#services">Service directory</a><a href="#customers">How bookings work</a><a href="#repair-guide">Before you book</a></nav>
-  <nav aria-label="For tradespeople"><h2>For tradespeople</h2><a href="#workers">How to find work</a><a id="workerEntry" href="#apply">Work with UncleFix</a></nav>
+  <nav aria-label="For tradespeople"><h2>For tradespeople</h2><a href="#workers">How to find work</a><a id="workerEntry" href="/apply">Work with UncleFix</a></nav>
 </footer>
-<dialog id="modal" aria-labelledby="modaltitle"><div class="modalhead"><h2 id="modaltitle"></h2><button class="close" aria-label="Close dialog" data-close>×</button></div><div id="modalbody"></div></dialog><div id="notice" role="status"></div></body></html>
-
+</body></html>

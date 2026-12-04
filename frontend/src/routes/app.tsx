@@ -1,11 +1,12 @@
 import { AdminLayout } from "@/features/admin/components/admin-layout"
 import {
-  Link,
-  createRootRoute,
   createRoute,
   createRouter,
 } from "@tanstack/react-router"
 import { Layout, Home, Auth, Desk } from "./pages"
+import { root, workspace } from "./base"
+import { customerRoute } from "./customer"
+import { workerRoute } from "./worker"
 const legacy: Record<string, string> = {
   overview: "/",
   jobs: "/client",
@@ -17,18 +18,6 @@ const legacy: Record<string, string> = {
 }
 const target = legacy[location.hash.slice(1)]
 if (location.pathname === "/" && target) history.replaceState(null, "", target)
-const root = createRootRoute({
-  notFoundComponent: () => (
-    <p>
-      Page unavailable. <Link to="/">Go to overview</Link>
-    </p>
-  ),
-})
-const marketplace = createRoute({
-  getParentRoute: () => root,
-  id: "marketplace",
-  component: Layout,
-})
 const admin = createRoute({
   getParentRoute: () => root,
   id: "staff",
@@ -38,7 +27,7 @@ function page<const Path extends string>(
   path: Path,
   component: () => React.ReactNode
 ) {
-  return createRoute({ getParentRoute: () => marketplace, path, component })
+  return createRoute({ getParentRoute: () => workspace, path, component })
 }
 function staffPage<const Path extends string>(
   path: Path,
@@ -48,10 +37,10 @@ function staffPage<const Path extends string>(
 }
 export const router = createRouter({
   routeTree: root.addChildren([
-    marketplace.addChildren([
-      page("/", Home),
-      page("/client", () => <Desk role="customer" />),
-      page("/worker", () => <Desk role="worker" />),
+    createRoute({ getParentRoute: () => root, path: "/", component: () => <Layout><Home /></Layout> }),
+    workspace.addChildren([
+      customerRoute,
+      workerRoute,
       page("/login", () => <Auth role="customer" />),
       page("/signup", () => <Auth role="customer" signup />),
       page("/worker/login", () => <Auth role="worker" />),
